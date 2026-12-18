@@ -43,6 +43,7 @@ export const SettingsDropdown = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [fontScale, setFontScale] = useState(1)
   const [isDark, setIsDark] = useState(false)
+  const [isEn, setIsEn] = useState(false)
   const ref = useRef(null)
 
   // 通知订阅状态
@@ -68,6 +69,7 @@ export const SettingsDropdown = () => {
       }
     } catch (e) {}
     setIsDark(document.documentElement.classList.contains('dark'))
+    setIsEn(window.location.pathname === '/en' || window.location.pathname.startsWith('/en/'))
   }, [])
 
   // 初始化通知订阅
@@ -364,8 +366,8 @@ export const SettingsDropdown = () => {
           <div className='px-4 py-3'>
             <div className='text-xs font-semibold text-gray-400 dark:text-gray-500 mb-2 uppercase tracking-wider'>语言</div>
             <div className='flex gap-1.5'>
-              <a href='/' className='flex-1 py-1.5 rounded-md text-xs font-medium text-center bg-blue-500 text-white border border-blue-500'>中文</a>
-              <a href='/en' className='flex-1 py-1.5 rounded-md text-xs font-medium text-center text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-zinc-600 hover:border-blue-300'>EN</a>
+              <a href='/' className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300' : 'bg-blue-500 text-white border-blue-500'}`}>中文</a>
+              <a href='/en' className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'bg-blue-500 text-white border-blue-500' : 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300'}`}>EN</a>
             </div>
           </div>
 

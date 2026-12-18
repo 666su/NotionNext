@@ -139,9 +139,12 @@ export async function getStaticProps({ params: { prefix }, locale }) {
 
   return {
     props,
+    // 真 404 只缓存 10 秒，避免上游抖动造成的误判 404 长时间挂着
     revalidate: isStaticExport
       ? undefined
-      : siteConfig(
+      : !props.post
+        ? 10
+        : siteConfig(
         'NEXT_REVALIDATE_SECOND',
         BLOG.NEXT_REVALIDATE_SECOND,
         props.NOTION_CONFIG
