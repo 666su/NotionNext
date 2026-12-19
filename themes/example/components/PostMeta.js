@@ -71,7 +71,7 @@ export const PostMeta = props => {
 
 
                         {
-                          index !== post.tagItems.length - 1 && '、'
+                          index !== post.tagItems.length - 1 && (locale === 'en' ? ', ' : '、')
                         }
 
                       </span>

@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PET_CONFIG } from './blogPetConfig'
 import { useGlobal } from '@/lib/global'
+import { useRouter } from 'next/router'
 import { clamp, getViewport, truncate } from './blogPetUtils'
 
 export function BlogPetDialog({
@@ -22,7 +23,8 @@ export function BlogPetDialog({
   onOpenArticle
 }) {
   const { lang } = useGlobal()
-  const isEn = String(lang || '').toLowerCase().startsWith('en')
+  const router = useRouter()
+  const isEn = router?.locale === 'en' || String(lang || '').toLowerCase().startsWith('en')
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
@@ -87,7 +89,7 @@ export function BlogPetDialog({
     >
       <header className='blog-pet-dialog-header'>
         <div className='blog-pet-dialog-title'>
-          <strong>{PET_CONFIG.name}</strong>
+          <strong>{isEn ? "Jason's Cat" : PET_CONFIG.name}</strong>
           <span>{isEn ? 'Blog Assistant' : '博客小助手'}</span>
         </div>
         <button
@@ -154,21 +156,21 @@ export function BlogPetDialog({
           onClick={() => onQuickAction('latest')}
           disabled={quickDisabled}
         >
-          最新
+          {isEn ? 'Latest' : '最新'}
         </button>
         <button
           type='button'
           onClick={() => onQuickAction('random')}
           disabled={quickDisabled}
         >
-          随机
+          {isEn ? 'Random' : '随机'}
         </button>
         <button
           type='button'
           onClick={() => onQuickAction('hot')}
           disabled={quickDisabled}
         >
-          热门
+          {isEn ? 'Popular' : '热门'}
         </button>
       </div>
 
@@ -183,7 +185,7 @@ export function BlogPetDialog({
           maxLength={60}
         />
         <button type='submit' disabled={!query.trim() || searching}>
-          发送
+          {isEn ? 'Send' : '发送'}
         </button>
       </form>
     </div>

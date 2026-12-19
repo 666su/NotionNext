@@ -353,7 +353,7 @@ export function BlogPet() {
       return postsPendingRef.current
     }
     postsStatusRef.current = 'loading'
-    const pending = fetch(PET_CONFIG.api.posts, { headers: { accept: 'application/json' } })
+    const pending = fetch(`${PET_CONFIG.api.posts}?locale=${isEn ? 'en' : 'zh-CN'}`, { headers: { accept: 'application/json' } })
       .then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         return response.json()
@@ -372,7 +372,7 @@ export function BlogPet() {
       })
     postsPendingRef.current = pending
     return pending
-  }, [])
+  }, [isEn])
 
   // 空闲时预热文章索引：首次打开对话/弹出气泡时不必再等接口
   useEffect(() => {
@@ -476,7 +476,7 @@ export function BlogPet() {
           if (response.ok) {
             const data = await response.json()
             const hrefs = (data?.views || []).map(item => item.href)
-            found = mapByHref(currentIndex, hrefs)
+            found = mapByHref(currentIndex, hrefs.flatMap(h => [h, h.replace(/^\/article\//, '/en/article/'), h.replace(/^\/en\/article\//, '/article/')]))
           }
         } catch {
           found = []

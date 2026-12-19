@@ -41,7 +41,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const siteData = await fetchGlobalAllData({ from: 'blog-pet' })
+    const locale = String(req.query?.locale || '').toLowerCase().startsWith('en') ? 'en' : 'zh-CN'
+    const siteData = await fetchGlobalAllData({ from: 'blog-pet', locale })
     const posts = (siteData?.allPages || [])
       .filter(post => {
         if (!post || !post.id || !post.href) return false
