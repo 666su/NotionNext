@@ -96,7 +96,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
             <img src='/images.jpg' className='w-10 h-10 rounded-full object-cover shrink-0' alt='avatar' />
             <div className='min-w-0'>
               <div className='text-sm font-semibold text-gray-800 dark:text-gray-100 truncate'>
-                {siteConfig('TITLE')}
+                {String(siteConfig('TITLE') || '').replace(/\s+EN$/i, '').replace(/[\u2018\u2019]/g, "'").replace(/\s*'\s*/g, "'")}
               </div>
               <div className='text-xs text-gray-400 truncate'>
                 {siteConfig('SUBTITLE', '')}

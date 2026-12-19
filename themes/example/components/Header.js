@@ -18,7 +18,7 @@ export const Header = props => {
   const { lang } = useGlobal()
   const isEn = String(lang || '').toLowerCase().startsWith('en')
   const rawTitle = siteConfig('TITLE') || ''
-  const displayTitle = isEn ? rawTitle.replace(/\s+EN$/i, '') : rawTitle
+  const displayTitle = (isEn ? rawTitle.replace(/\s+EN$/i, '') : rawTitle).replace(/[\u2018\u2019]/g, "'").replace(/\s*'\s*/g, "'")
   const [searchOpen, setSearchOpen] = useState(false)
 
   // 点击搜索弹出悬浮面板，不跳转页面

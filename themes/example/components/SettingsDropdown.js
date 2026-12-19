@@ -366,8 +366,8 @@ export const SettingsDropdown = () => {
           <div className='px-4 py-3'>
             <div className='text-xs font-semibold text-gray-400 dark:text-gray-500 mb-2 uppercase tracking-wider'>{isEn ? 'Language' : '语言'}</div>
             <div className='flex gap-1.5'>
-              <a href='/' onClick={() => { document.cookie = 'NEXT_LOCALE=zh-CN; path=/; max-age=31536000' }} className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300' : 'bg-blue-500 text-white border-blue-500'}`}>中文</a>
-              <a href='/en' onClick={() => { document.cookie = 'NEXT_LOCALE=en; path=/; max-age=31536000' }} className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'bg-blue-500 text-white border-blue-500' : 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300'}`}>EN</a>
+              <a href='/?lang=zh-CN' onClick={e => { e.preventDefault(); document.cookie = 'NEXT_LOCALE=zh-CN; path=/; max-age=31536000; SameSite=Lax'; window.location.assign('/?lang=zh-CN') }} className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300' : 'bg-blue-500 text-white border-blue-500'}`}>中文</a>
+              <a href='/en?lang=en' onClick={e => { e.preventDefault(); document.cookie = 'NEXT_LOCALE=en; path=/; max-age=31536000; SameSite=Lax'; window.location.assign('/en?lang=en') }} className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'bg-blue-500 text-white border-blue-500' : 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300'}`}>EN</a>
             </div>
           </div>
 

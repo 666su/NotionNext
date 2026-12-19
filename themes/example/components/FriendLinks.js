@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useGlobal } from '@/lib/global'
 
 /**
@@ -17,13 +18,15 @@ const FRIEND_GROUPS = [
         name: 'My Tools 工具导航',
         url: 'https://nav.techcircuit.site/',
         desc: '我收藏整理的工具导航站',
-        descEn: 'My curated tools navigation site'
+        descEn: 'My curated tools navigation site',
+        avatar: 'https://blog.20240606.xyz/images.jpg'
       },
       {
         name: 'GitHub · 666su',
         url: 'https://github.com/666su',
         desc: '我的开源项目与折腾记录',
-        descEn: 'My open-source projects and tinkering notes'
+        descEn: 'My open-source projects and tinkering notes',
+        avatar: 'https://github.com/666su.png'
       }
     ]
   }
@@ -65,6 +68,21 @@ const TEXT = {
   }
 }
 
+
+const LinkAvatar = ({ link }) => {
+  const [failed, setFailed] = useState(false)
+  if (!link.avatar || failed) {
+    return (
+      <span className='w-12 h-12 rounded-full shrink-0 flex items-center justify-center bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold'>
+        {String(link.name || '?').slice(0, 1)}
+      </span>
+    )
+  }
+  return (
+    <img src={link.avatar} alt={link.name} className='w-12 h-12 rounded-full object-cover shrink-0' loading='lazy' onError={() => setFailed(true)} />
+  )
+}
+
 export const FriendLinks = () => {
   const { lang } = useGlobal()
   const isEn = String(lang || '').toLowerCase().startsWith('en')
@@ -99,18 +117,7 @@ export const FriendLinks = () => {
                   target='_blank'
                   rel='noopener noreferrer'
                   className='flex items-center gap-3 rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-shadow p-4 no-underline'>
-                  {link.avatar ? (
-                    <img
-                      src={link.avatar}
-                      alt={link.name}
-                      className='w-12 h-12 rounded-full object-cover shrink-0'
-                      loading='lazy'
-                    />
-                  ) : (
-                    <span className='w-12 h-12 rounded-full shrink-0 flex items-center justify-center bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold'>
-                      {String(link.name || '?').slice(0, 1)}
-                    </span>
-                  )}
+                  <LinkAvatar link={link} />
                   <span className='min-w-0'>
                     <span className='block font-semibold text-gray-800 dark:text-gray-100 truncate'>
                       {link.name}
