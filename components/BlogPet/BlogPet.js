@@ -218,9 +218,12 @@ export function BlogPet() {
     if (!mounted || !settings?.animation || reducedMotion) return undefined
     const timer = setInterval(() => {
       if (dialogOpen || menu.open || action) return
-      setMood(prev =>
-        prev === 'idle' ? 'working' : prev === 'working' ? 'idle' : prev
-      )
+      setMood(prev => {
+        if (prev === 'idle')
+          return Math.random() < 0.25 ? 'sunglasses' : 'working'
+        if (prev === 'working' || prev === 'sunglasses') return 'idle'
+        return prev
+      })
     }, 12000)
     return () => clearInterval(timer)
   }, [mounted, settings, reducedMotion, dialogOpen, menu.open, action])
