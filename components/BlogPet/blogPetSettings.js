@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   autoBubble: true, // 自动气泡
   bubbleFrequency: 'standard', // off | low | standard
   animation: true, // 待机动画
+  paused: false, // 暂停走动与待机动画（记住状态）
   position: null // 上次保存的坐标 { x, y }，null 表示默认右下角
 }
 
@@ -33,6 +34,7 @@ export function sanitizeSettings(raw) {
       ? input.bubbleFrequency
       : DEFAULT_SETTINGS.bubbleFrequency,
     animation: input.animation !== false,
+    paused: input.paused === true,
     position: normalizePosition(input.position)
   }
 }

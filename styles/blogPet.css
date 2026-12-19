@@ -1107,3 +1107,38 @@ html.dark .blog-pet-restore:hover {
     transform: translateY(14px) scale(1);
   }
 }
+
+/* ---------- 全身待机：呼吸起伏 + 身体轻晃 + 上下浮动（不只动头） ---------- */
+.blog-pet-pet.is-animated .blog-pet-sprite {
+  animation: blog-pet-idle-body 3.8s ease-in-out infinite;
+  transform-origin: 50% 94%;
+}
+@keyframes blog-pet-idle-body {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg) scale(1, 1); }
+  30% { transform: translateY(-3px) rotate(0.8deg) scale(1.012, 1.025); }
+  55% { transform: translateY(-5px) rotate(1.8deg) scale(1.015, 1.03); }
+  80% { transform: translateY(-2px) rotate(-0.6deg) scale(1.008, 1.018); }
+}
+.blog-pet-pet.is-animated.is-walking .blog-pet-sprite {
+  animation: blog-pet-step 0.34s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog-pet-pet.is-animated .blog-pet-sprite { animation: none; }
+}
+
+/* ---------- 右键菜单防凸出 ---------- */
+.blog-pet-menu {
+  box-sizing: border-box;
+  width: 228px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+.blog-pet-menu *, .blog-pet-menu *::before, .blog-pet-menu *::after { box-sizing: border-box; }
+.blog-pet-menu-item, .blog-pet-menu-row { max-width: 100%; }
+.blog-pet-menu-row { flex-wrap: wrap; }
+.blog-pet-menu-segment { flex-wrap: wrap; justify-content: flex-end; }
+.blog-pet-menu-segment-btn { white-space: nowrap; }
+@media (max-width: 480px) {
+  .blog-pet-menu { width: min(228px, calc(100vw - 16px)); }
+}

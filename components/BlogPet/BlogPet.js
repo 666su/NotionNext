@@ -86,6 +86,8 @@ export function BlogPet() {
   const historyRef = useRef([])
   const bubblePauseRef = useRef(null)
   const bubbleResumeRef = useRef(null)
+  const positionRef = useRef(null)
+  const blockedRef = useRef({})
 
   const petSize = getPetSize(viewport.width, PET_CONFIG.size)
   const petPos = useMemo(
@@ -98,6 +100,9 @@ export function BlogPet() {
   useEffect(() => {
     messagesRef.current = messages
   }, [messages])
+
+  useEffect(() => { positionRef.current = position }, [position])
+  blockedRef.current = { dialogOpen, menuOpen: menu.open, mood, action, paused: !!settings?.paused }
 
   // ---------- 设置 ----------
   const updateSettings = useCallback(patch => {
@@ -197,6 +202,16 @@ export function BlogPet() {
   const triggerAction = useCallback(
     kind => {
       wake()
+      // 喂食/小剧场时停下走动：冻结在当前位置，吃完再恢复散步
+      clearTimeout(walkTimerRef.current)
+      setWalking(false)
+      const node = petRef.current
+      if (node) {
+        const rect = node.getBoundingClientRect()
+        const frozen = { x: rect.left, y: rect.top }
+        positionRef.current = frozen
+        setPosition(frozen)
+      }
       setAction(kind)
       setBubble(null)
       clearTimeout(actionTimerRef.current)
@@ -215,7 +230,7 @@ export function BlogPet() {
 
   // 待机时轮换干活/待机，像看板娘一样有事做
   useEffect(() => {
-    if (!mounted || !settings?.animation || reducedMotion) return undefined
+    if (!mounted || !settings?.animation || settings?.paused || reducedMotion) return undefined
     const timer = setInterval(() => {
       if (dialogOpen || menu.open || action) return
       setMood(prev => {
@@ -240,71 +255,48 @@ export function BlogPet() {
     return () => clearInterval(sleepTimerRef.current)
   }, [mounted, settings, reducedMotion, dialogOpen, menu.open])
 
-  // 隔一段时间自己挪一小步，像看板娘一样有存在感
+  // 自动走动：单一定时器 + ref 读最新状态，避免被 mood/settings 变化反复重置导致永远不走
   useEffect(() => {
-    if (!mounted || !settings || !settings.animation || reducedMotion) return undefined
+    if (!mounted || !settings?.animation || settings?.paused || reducedMotion) return undefined
     let cancelled = false
-
-    const schedule = () => {
-      clearTimeout(wanderTimerRef.current)
-      wanderTimerRef.current = setTimeout(() => {
-        if (cancelled) return
-        const blocked =
-          dialogOpen ||
-          menu.open ||
-          mood === 'sleepy' ||
-          dragRef.current ||
-          (typeof document !== 'undefined' &&
-            document.visibilityState === 'hidden')
-        if (!blocked) {
-          const nextViewport = getViewport()
-          const nextSize = getPetSize(nextViewport.width, PET_CONFIG.size)
-          const base =
-            position ||
-            defaultPosition(nextSize, nextViewport, PET_CONFIG.offset, PET_CONFIG.edge)
-          const target = clampPosition(
-            {
-              x: base.x + randomInt(-PET_CONFIG.wander.range, PET_CONFIG.wander.range),
-              y:
-                base.y +
-                randomInt(
-                  Math.round(-PET_CONFIG.wander.range / 2),
-                  Math.round(PET_CONFIG.wander.range / 2)
-                )
-            },
-            nextSize,
-            nextViewport,
-            PET_CONFIG.edge
-          )
-          setWalking(true)
-          setPosition(target)
-          updateSettings({ position: target })
-          clearTimeout(walkTimerRef.current)
-          walkTimerRef.current = setTimeout(
-            () => setWalking(false),
-            PET_CONFIG.wander.duration
-          )
+    let timer = null
+    const step = () => {
+      if (cancelled) return
+      const b = blockedRef.current
+      const blocked =
+        b.dialogOpen || b.menuOpen || b.action || b.paused ||
+        b.mood === 'sleepy' || dragRef.current ||
+        (typeof document !== 'undefined' && document.visibilityState === 'hidden')
+      if (!blocked) {
+        const vp = getViewport()
+        const size = getPetSize(vp.width, PET_CONFIG.size)
+        const base = positionRef.current ||
+          defaultPosition(size, vp, PET_CONFIG.offset, PET_CONFIG.edge)
+        // 位移至少 70px，保证肉眼可见；方向随机，贴边时往内走
+        let dx = randomInt(70, PET_CONFIG.wander.range) * (Math.random() < 0.5 ? -1 : 1)
+        if (base.x + dx < PET_CONFIG.edge) dx = Math.abs(dx)
+        if (base.x + dx > vp.width - size - PET_CONFIG.edge) dx = -Math.abs(dx)
+        const target = clampPosition(
+          { x: base.x + dx, y: base.y + randomInt(-40, 40) },
+          size, vp, PET_CONFIG.edge
+        )
+        positionRef.current = target
+        setWalking(true)
+        setPosition(target)
+        // 静默保存位置，不触发 settings 变更打断定时器
+        if (settingsRef.current) {
+          settingsRef.current = { ...settingsRef.current, position: target }
+          saveSettings(settingsRef.current)
         }
-        schedule()
-      }, randomInt(PET_CONFIG.wander.interval[0], PET_CONFIG.wander.interval[1]))
+        clearTimeout(walkTimerRef.current)
+        walkTimerRef.current = setTimeout(() => setWalking(false), PET_CONFIG.wander.duration)
+      }
+      timer = setTimeout(step, randomInt(PET_CONFIG.wander.interval[0], PET_CONFIG.wander.interval[1]))
     }
-
-    schedule()
-    return () => {
-      cancelled = true
-      clearTimeout(wanderTimerRef.current)
-      clearTimeout(walkTimerRef.current)
-    }
-  }, [
-    mounted,
-    settings,
-    reducedMotion,
-    dialogOpen,
-    menu.open,
-    mood,
-    position,
-    updateSettings
-  ])
+    timer = setTimeout(step, 3000)
+    wanderTimerRef.current = timer
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [mounted, settings?.animation, settings?.paused, reducedMotion])
 
   // 组件卸载时清理所有动画定时器
   useEffect(
@@ -522,7 +514,7 @@ export function BlogPet() {
   useEffect(() => {
     if (!mounted || !settings) return undefined
     const { autoBubble, bubbleFrequency } = settings
-    if (!autoBubble || bubbleFrequency === 'off' || dialogOpen || menu.open) {
+    if (!autoBubble || settings.paused || bubbleFrequency === 'off' || dialogOpen || menu.open) {
       setBubble(null)
       return undefined
     }
@@ -821,6 +813,10 @@ export function BlogPet() {
       case 'dialog':
         openDialog()
         break
+      case 'paused':
+        updateSettings({ paused: value })
+        if (value) { clearTimeout(walkTimerRef.current); setWalking(false); setBubble(null) }
+        break
       case 'freeMove':
       case 'autoBubble':
       case 'animation':
@@ -867,7 +863,7 @@ export function BlogPet() {
 
   if (!mounted || !settings || !PET_CONFIG.enabled) return null
 
-  const animationOn = settings.animation && !reducedMotion
+  const animationOn = settings.animation && !settings.paused && !reducedMotion
   const bubbleVisible = settings.visible && bubble
   const abovePet = petPos.y > 150
 
@@ -913,14 +909,18 @@ export function BlogPet() {
             ref={tiltRef}
             style={live2dActive ? { display: 'none' } : undefined}
           >
-            <SpritePet
-              animate={animationOn}
-              mood={mood}
-              walking={walking}
-              searching={searching}
-              dialogOpen={dialogOpen}
-              action={action}
-            />
+            <span className='blog-pet-sway'>
+              <span className='blog-pet-figure'>
+                <SpritePet
+                  animate={animationOn}
+                  mood={mood}
+                  walking={walking && !action}
+                  searching={searching}
+                  dialogOpen={dialogOpen}
+                  action={action}
+                />
+              </span>
+            </span>
           </span>
           <PetEffects action={action} />
           <span className='blog-pet-ground' aria-hidden='true' />

@@ -24,7 +24,7 @@ export function BlogPetContextMenu({
   const { lang } = useGlobal()
   const isEn = String(lang || '').toLowerCase().startsWith('en')
   const menuRef = useRef(null)
-  const [pos, setPos] = useState({ left: menu.x, top: menu.y })
+  const [pos, setPos] = useState(null)
 
   // 菜单在视口边缘自动收拢，避免被裁切
   useLayoutEffect(() => {
@@ -66,7 +66,7 @@ export function BlogPetContextMenu({
     <div
       ref={menuRef}
       className='blog-pet-menu'
-      style={{ left: pos.left, top: pos.top }}
+      style={{ left: pos?.left ?? menu.x, top: pos?.top ?? menu.y, visibility: pos ? 'visible' : 'hidden' }}
       role='menu'
       aria-label={isEn ? 'Pet menu' : '桌宠功能菜单'}
       onContextMenu={event => event.preventDefault()}
@@ -103,6 +103,7 @@ export function BlogPetContextMenu({
         <span className='blog-pet-menu-state'>🐟</span>
       </button>
 
+      {toggleItem('paused', isEn ? 'Pause' : '暂停', settings.paused)}
       {toggleItem('freeMove', isEn ? 'Free Move' : '自由移动', settings.freeMove)}
       {toggleItem('autoBubble', isEn ? 'Auto Bubble' : '自动气泡', settings.autoBubble)}
 

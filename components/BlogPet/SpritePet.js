@@ -14,9 +14,9 @@ const SPRITE = PET_CONFIG.sprite
 
 function resolveSequence({ animate, mood, walking, searching, dialogOpen, action }) {
   if (!animate) return { key: 'idle', frames: [0], fps: 1 }
+  if (action === 'eating') return { key: 'eating', frames: SPRITE.sequences.eating, fps: SPRITE.fps.eating }
   if (walking) return { key: 'walking', frames: SPRITE.sequences.walking, fps: SPRITE.fps.walking }
   if (action === 'fireworks') return { key: 'look', frames: SPRITE.sequences.look, fps: SPRITE.fps.look }
-  if (action === 'eating') return { key: 'eating', frames: SPRITE.sequences.eating, fps: SPRITE.fps.eating }
   if (dialogOpen) return { key: 'talking', frames: SPRITE.sequences.talking, fps: SPRITE.fps.talking }
   if (searching) return { key: 'thinking', frames: SPRITE.sequences.thinking, fps: SPRITE.fps.thinking }
   if (mood === 'sleepy') return { key: 'sleepy', frames: SPRITE.sequences.sleepy, fps: SPRITE.fps.sleepy }
