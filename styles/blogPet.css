@@ -25,9 +25,13 @@
   cursor: grabbing;
 }
 
+/* 点击小猫不留蓝色聚焦框；仅键盘导航时给一圈柔和提示（无障碍） */
+.blog-pet-pet:focus {
+  outline: none;
+}
 .blog-pet-pet:focus-visible {
-  outline: 2px solid #6366f1;
-  outline-offset: 4px;
+  outline: 2px solid rgba(99, 102, 241, 0.35);
+  outline-offset: 2px;
   border-radius: 18px;
 }
 

@@ -14,7 +14,10 @@ const SPRITE = PET_CONFIG.sprite
 
 function resolveSequence({ animate, mood, walking, searching, dialogOpen, action }) {
   if (!animate) return { key: 'idle', frames: [0], fps: 1 }
+  // 动作互斥：正在播放的动作优先级最高，mood（困倦/开心/待机轮换）
+  // 不能中途抢占，否则摘墨镜途中切到吃鱼/打哈欠看起来像两只小猫
   if (action === 'eating') return { key: 'eating', frames: SPRITE.sequences.eating, fps: SPRITE.fps.eating }
+  if (action === 'sunglasses') return { key: 'sunglasses', frames: SPRITE.sequences.sunglasses, fps: SPRITE.fps.sunglasses }
   if (walking) return { key: 'walking', frames: SPRITE.sequences.walking, fps: SPRITE.fps.walking }
   if (action === 'fireworks') return { key: 'look', frames: SPRITE.sequences.look, fps: SPRITE.fps.look }
   if (dialogOpen) return { key: 'talking', frames: SPRITE.sequences.talking, fps: SPRITE.fps.talking }

@@ -45,6 +45,7 @@ export function BlogPet() {
   const petName = isEn ? "Jason's Cat" : PET_CONFIG.name
 
   const [mounted, setMounted] = useState(false)
+  const [duplicate, setDuplicate] = useState(false) // 单例防护：同一页面只渲染一只小猫
   const [settings, setSettings] = useState(null)
   const [viewport, setViewport] = useState({ width: 1280, height: 800 })
   const [position, setPosition] = useState(null)
@@ -63,6 +64,8 @@ export function BlogPet() {
   const [live2dActive, setLive2dActive] = useState(false)
   const [action, setAction] = useState(null) // null | fireworks | eating | sunglasses
   const actionTimerRef = useRef(null)
+  const actionSeqRef = useRef(0) // 动作序号：新动作打断旧动作，旧定时器失效
+  const claimedRef = useRef(false) // 本实例是否抢到了单例名额
   const live2dRef = useRef(null)
   const messagesRef = useRef([])
   const moodTimerRef = useRef(null)
@@ -132,8 +135,28 @@ export function BlogPet() {
       )
     }
     setReducedMotion(prefersReducedMotion())
+    // 单例防护：_app 与主题布局若同时挂载，只保留先挂载的一只，
+    // 避免两只小猫叠在一起、动作不一致看起来像「出现两个」
+    if (typeof window !== 'undefined') {
+      if (window.__blogPetMounted) {
+        setDuplicate(true)
+        return
+      }
+      window.__blogPetMounted = true
+      claimedRef.current = true
+    }
     setMounted(true)
   }, [])
+
+  useEffect(
+    () => () => {
+      if (typeof window !== 'undefined' && claimedRef.current) {
+        window.__blogPetMounted = false
+        claimedRef.current = false
+      }
+    },
+    []
+  )
 
   // 视口变化时重新夹紧位置，避免桌宠跑到屏幕外
   useEffect(() => {
@@ -212,7 +235,12 @@ export function BlogPet() {
         positionRef.current = frozen
         setPosition(frozen)
       }
-      if (kind === 'sunglasses') setMood('sunglasses')
+      // 动作互斥：新动作立即打断旧动作。摘墨镜只走 action 通道，
+      // 不再写入 mood，避免喂小鱼干时 mood 里还残留 sunglasses 叠加显示；
+      // 同时清掉开心/困倦的 mood 定时器，防止它中途改掉当前动作
+      clearTimeout(moodTimerRef.current)
+      setMood('idle')
+      const seq = ++actionSeqRef.current
       setAction(kind)
       setBubble(null)
       clearTimeout(actionTimerRef.current)
@@ -223,6 +251,7 @@ export function BlogPet() {
             ? 5600
             : PET_CONFIG.actions.eatingDuration
       actionTimerRef.current = setTimeout(() => {
+        if (actionSeqRef.current !== seq) return // 已被新动作打断
         setAction(null)
         // 吃完小鱼干 / 擦完墨镜开心一下
         if (kind === 'eating' || kind === 'sunglasses') flashHappy()
@@ -259,7 +288,7 @@ export function BlogPet() {
   useEffect(() => {
     if (!mounted || !settings || !settings.animation || reducedMotion) return undefined
     sleepTimerRef.current = setInterval(() => {
-      if (dialogOpen || menu.open) return
+      if (dialogOpen || menu.open || blockedRef.current.action) return
       if (Date.now() - lastInteractionRef.current > PET_CONFIG.idle.sleepAfter) {
         setMood('sleepy')
       }
@@ -879,9 +908,11 @@ export function BlogPet() {
     if (action !== 'about' && action !== 'hide') {
       setMenu(prev => ({ ...prev, open: false }))
     }
+    // 菜单操作后释放小猫按钮焦点，避免留下一个蓝色聚焦框
+    petRef.current?.blur?.()
   }
 
-  if (!mounted || !settings || !PET_CONFIG.enabled) return null
+  if (!mounted || duplicate || !settings || !PET_CONFIG.enabled) return null
 
   const animationOn = settings.animation && !settings.paused && !reducedMotion
   const bubbleVisible = settings.visible && bubble
