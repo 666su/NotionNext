@@ -263,13 +263,6 @@ const nextConfig = {
           source: '/feed',
           destination: '/rss/feed.xml',
           permanent: true
-        },
-        // KISS Translator slug 更正 open-source04 -> open-source02；
-        // 不设 locale，Next i18n 自动覆盖 zh-CN 与 /en 两种路径
-        {
-          source: '/article/open-source04',
-          destination: '/article/open-source02',
-          permanent: true
         }
       ]
     },
