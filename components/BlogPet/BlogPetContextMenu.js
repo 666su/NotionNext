@@ -103,6 +103,16 @@ export function BlogPetContextMenu({
         <span className='blog-pet-menu-state'>🐟</span>
       </button>
 
+      <button
+        type='button'
+        role='menuitem'
+        className='blog-pet-menu-item'
+        onClick={() => onAction('sunglasses')}
+      >
+        <span>{isEn ? 'Clean Sunglasses' : '摘墨镜擦镜'}</span>
+        <span className='blog-pet-menu-state'>🕶️</span>
+      </button>
+
       {toggleItem('paused', isEn ? 'Pause' : '暂停', settings.paused)}
       {toggleItem('freeMove', isEn ? 'Free Move' : '自由移动', settings.freeMove)}
       {toggleItem('autoBubble', isEn ? 'Auto Bubble' : '自动气泡', settings.autoBubble)}

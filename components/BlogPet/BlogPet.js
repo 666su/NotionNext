@@ -61,7 +61,7 @@ export function BlogPet() {
   const [walking, setWalking] = useState(false)
   const [live2dStatus, setLive2dStatus] = useState('unavailable') // unavailable | ready
   const [live2dActive, setLive2dActive] = useState(false)
-  const [action, setAction] = useState(null) // null | fireworks | eating
+  const [action, setAction] = useState(null) // null | fireworks | eating | sunglasses
   const actionTimerRef = useRef(null)
   const live2dRef = useRef(null)
   const messagesRef = useRef([])
@@ -212,21 +212,35 @@ export function BlogPet() {
         positionRef.current = frozen
         setPosition(frozen)
       }
+      if (kind === 'sunglasses') setMood('sunglasses')
       setAction(kind)
       setBubble(null)
       clearTimeout(actionTimerRef.current)
       const duration =
         kind === 'fireworks'
           ? PET_CONFIG.actions.fireworksDuration
-          : PET_CONFIG.actions.eatingDuration
+          : kind === 'sunglasses'
+            ? 5600
+            : PET_CONFIG.actions.eatingDuration
       actionTimerRef.current = setTimeout(() => {
         setAction(null)
-        // 吃完小鱼干开心一下
-        if (kind === 'eating') flashHappy()
+        // 吃完小鱼干 / 擦完墨镜开心一下
+        if (kind === 'eating' || kind === 'sunglasses') flashHappy()
       }, duration)
     },
     [wake, flashHappy]
   )
+
+  // 点击小猫 / 菜单触发：摘下墨镜擦镜（停走动，气泡给反馈，旧精灵图回退时也看得见）
+  const playSunglasses = useCallback(() => {
+    triggerAction('sunglasses')
+    setBubble({
+      text: isEn
+        ? 'Cleaning my sunglasses ✨ Tap again to chat'
+        : '摘下墨镜擦一擦 ✨ 再点一次打开对话',
+      post: null
+    })
+  }, [triggerAction, isEn])
 
   // 待机时轮换干活/待机，像看板娘一样有事做
   useEffect(() => {
@@ -764,10 +778,16 @@ export function BlogPet() {
     }
     if (dialogOpen) {
       setDialogOpen(false)
-    } else {
-      flashHappy()
+    } else if (action === 'sunglasses') {
+      // 擦墨镜时再点一次：打开对话
+      clearTimeout(actionTimerRef.current)
+      setAction(null)
+      setMood('idle')
       live2dRef.current?.playTap?.()
       openDialog()
+    } else {
+      // 单击小猫：先摘墨镜擦镜（和干活一样可点击触发，待机也会偶尔自动触发）
+      playSunglasses()
     }
   }
 
@@ -842,6 +862,9 @@ export function BlogPet() {
         break
       case 'feed':
         triggerAction('eating')
+        break
+      case 'sunglasses':
+        playSunglasses()
         break
       case 'about':
         setMenu(prev => ({ ...prev, open: false }))
