@@ -109,7 +109,7 @@ export function BlogPetContextMenu({
         className='blog-pet-menu-item'
         onClick={() => onAction('sunglasses')}
       >
-        <span>{isEn ? 'Clean Sunglasses' : '摘墨镜擦镜'}</span>
+        <span>{isEn ? 'Take Off & Clean Sunglasses' : '摘墨镜/擦墨镜'}</span>
         <span className='blog-pet-menu-state'>🕶️</span>
       </button>
 

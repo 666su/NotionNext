@@ -231,13 +231,11 @@ export function BlogPet() {
     [wake, flashHappy]
   )
 
-  // 点击小猫 / 菜单触发：摘下墨镜擦镜（停走动，气泡给反馈，旧精灵图回退时也看得见）
+  // 右键菜单触发：摘下墨镜擦镜（停走动，气泡给反馈，旧精灵图回退时也看得见）
   const playSunglasses = useCallback(() => {
     triggerAction('sunglasses')
     setBubble({
-      text: isEn
-        ? 'Cleaning my sunglasses ✨ Tap again to chat'
-        : '摘下墨镜擦一擦 ✨ 再点一次打开对话',
+      text: isEn ? 'Cleaning my sunglasses ✨' : '摘下墨镜擦一擦 ✨',
       post: null
     })
   }, [triggerAction, isEn])
@@ -778,16 +776,10 @@ export function BlogPet() {
     }
     if (dialogOpen) {
       setDialogOpen(false)
-    } else if (action === 'sunglasses') {
-      // 擦墨镜时再点一次：打开对话
-      clearTimeout(actionTimerRef.current)
-      setAction(null)
-      setMood('idle')
+    } else {
+      flashHappy()
       live2dRef.current?.playTap?.()
       openDialog()
-    } else {
-      // 单击小猫：先摘墨镜擦镜（和干活一样可点击触发，待机也会偶尔自动触发）
-      playSunglasses()
     }
   }
 
