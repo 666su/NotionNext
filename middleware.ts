@@ -195,13 +195,17 @@ export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
     res.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 31536000, sameSite: 'lax' })
     return res
   }
-  // 首次访问自动分流（middleware 返回 next 会绕过 Next localeDetection，故在此实现）：
-  // 无手动 cookie 时按 Accept-Language，中文留中文站，其他去 /en；爬虫不重定向。
-  if (req.nextUrl.pathname === '/' && !req.cookies.get('NEXT_LOCALE')) {
+  // 语言分流只在此实现（next.config localeDetection 已关闭，避免双重判断）：
+  // 注意 i18n 下 req.nextUrl.pathname 不含 locale 前缀，/en 的 pathname 也是 '/'，
+  // 必须同时判断 req.nextUrl.locale，否则无 cookie 访问 /en 会自重定向循环
+  // （自定义域名有 cookie 时不显现，vercel.app 等新域名无 cookie 必现）。
+  if (req.nextUrl.pathname === '/' && req.nextUrl.locale !== 'en') {
+    const pref = req.cookies.get('NEXT_LOCALE')?.value
     const ua = req.headers.get('user-agent') || ''
     const al = (req.headers.get('accept-language') || '').toLowerCase()
     const isBot = /bot|crawler|spider|slurp|bingpreview/i.test(ua)
-    if (!isBot && al && !al.startsWith('zh')) {
+    // 手动偏好优先；无偏好时首次按 Accept-Language，中文留中文站，其他去 /en；爬虫不重定向。
+    if (pref === 'en' || (!pref && !isBot && al && !al.startsWith('zh'))) {
       const url = req.nextUrl.clone()
       url.pathname = '/en'
       return NextResponse.redirect(url)

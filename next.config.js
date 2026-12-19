@@ -221,8 +221,9 @@ const nextConfig = {
   i18n: process.env.EXPORT
     ? undefined
     : {
-      // 首次访问按 Accept-Language 自动选语言；手动切换写 NEXT_LOCALE cookie，优先级最高
-      localeDetection: true,
+      // 语言分流统一由 middleware.ts 实现（手动 cookie > Accept-Language，爬虫除外）；
+      // 关闭 Next 内置检测，避免与 middleware 双重重定向甚至循环。
+      localeDetection: false,
       defaultLocale: BLOG.LANG,
       // 支持的所有多语言,按需填写即可
       locales: locales
