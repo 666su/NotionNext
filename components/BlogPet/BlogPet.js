@@ -281,6 +281,7 @@ export function BlogPet() {
           size, vp, PET_CONFIG.edge
         )
         positionRef.current = target
+        setMood(prev => (prev === 'sleepy' ? 'idle' : prev))
         setWalking(true)
         setPosition(target)
         // 静默保存位置，不触发 settings 变更打断定时器
@@ -931,7 +932,7 @@ export function BlogPet() {
               <i>♥</i>
             </span>
           )}
-          {mood === 'sleepy' && (
+          {mood === 'sleepy' && !walking && !action && (
             <span className='blog-pet-zzz' aria-hidden='true'>
               Zzz
             </span>
