@@ -58,6 +58,28 @@ export function SpritePet({ animate, mood, walking, searching, dialogOpen, actio
   const total = SPRITE.frameCount
   const position = total > 1 ? (frameIndex / (total - 1)) * 100 : 0
 
+  // 摘墨镜帧（20-23）切图时猫体只占格子中部一小块（实测 x 85-234、
+  // y 14-207，格子 320x320），格子下方还带了下一行的残片。直接按格子
+  // 显示会显得猫变小、脚下有重影。这里对该序列做裁切放大补偿：按猫体
+  // 范围放大到与 idle 帧同高（y 8-320）、同基线，残片被裁到画面外。
+  // 若日后换上重新切齐的精灵图，删掉这段补偿即可。
+  let backgroundSize = `${total * 100}% 100%`
+  let backgroundPosition = `${position}% 0`
+  if (sequence.key === 'sunglasses' && srcOk) {
+    const cell = SPRITE.cellSize // 320
+    const cat = { centerX: 159.5, top: 14, bottom: 207 }
+    const zoom = (cell - 8) / (cat.bottom - cat.top) // 与 idle 同高
+    const bgW = total * cell * zoom
+    const bgH = cell * zoom
+    // CSS 百分比定位：offset = (容器 - 背景) * p
+    const offsetX = cell / 2 - zoom * (frameIndex * cell + cat.centerX)
+    const offsetY = cell - zoom * cat.bottom
+    const posX = (offsetX / (cell - bgW)) * 100
+    const posY = (offsetY / (cell - bgH)) * 100
+    backgroundSize = `${total * zoom * 100}% ${zoom * 100}%`
+    backgroundPosition = `${posX}% ${posY}%`
+  }
+
   return (
     <span
       role='img'
@@ -67,8 +89,8 @@ export function SpritePet({ animate, mood, walking, searching, dialogOpen, actio
       data-sequence={sequence.key}
       style={{
         backgroundImage: `url(${srcOk ? SPRITE.src : '/blog-pet/sprites/catboy-sprites.webp'})`,
-        backgroundSize: `${total * 100}% 100%`,
-        backgroundPosition: `${position}% 0`
+        backgroundSize,
+        backgroundPosition
       }}
     />
   )
