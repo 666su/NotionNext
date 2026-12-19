@@ -20,7 +20,7 @@ export const MenuList = props => {
   }
 
   return (
-    <nav className='w-full bg-transparent px-0 relative z-20'>
+    <nav className='w-full max-w-full min-w-0 overflow-hidden bg-transparent px-0 relative z-20'>
       <div className='mx-auto max-w-6xl md:flex justify-between items-center text-sm md:text-md md:justify-start overflow-x-auto menu-scroll-hide'>
         <ul className='flex flex-nowrap justify-start items-stretch md:items-start gap-1 md:gap-0 whitespace-nowrap'>
           {links.map((link, index) => (

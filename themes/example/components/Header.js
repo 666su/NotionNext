@@ -93,6 +93,7 @@ export const Header = props => {
               flex
               items-center
               justify-between
+              gap-2
               rounded-xl
               bg-gray-100
               dark:bg-zinc-900
@@ -102,7 +103,7 @@ export const Header = props => {
           >
 
             {/* 导航：桌面端显示，移动端隐藏 */}
-            <div className='hidden md:block flex-1 min-w-0'>
+            <div className='hidden md:block flex-1 min-w-0 overflow-hidden'>
               <MenuList {...props} />
             </div>
 
@@ -110,7 +111,7 @@ export const Header = props => {
             <div className='md:hidden flex-1'></div>
 
             {/* 功能区 */}
-            <div className='flex items-center gap-2 md:gap-3 shrink-0'>
+            <div className='flex items-center gap-2 md:gap-3 shrink-0 [&>a]:shrink-0'>
 
               {/* 公告图标：点击跳转到公告文章页 */}
               <Announcement post={props.notice} />
@@ -124,7 +125,7 @@ export const Header = props => {
                   hidden md:flex
                   items-center
                   justify-between
-                  w-44 lg:w-52 shrink-0
+                  w-32 lg:w-44 xl:w-52 min-w-[6.5rem] shrink
                   rounded-lg
                   border
                   border-gray-200
@@ -140,12 +141,13 @@ export const Header = props => {
                   flex-nowrap
                 '
               >
-                <div className='flex items-center gap-2 whitespace-nowrap'>
+                <div className='flex items-center gap-2 min-w-0'>
                   <i className='fas fa-search' />
-                  <span>{isEn ? 'Search' : '搜索'}</span>
+                  <span className='truncate'>{isEn ? 'Search' : '搜索'}</span>
                 </div>
                 <kbd
                   className='
+                    hidden lg:inline-block
                     ml-2
                     shrink-0
                     whitespace-nowrap
