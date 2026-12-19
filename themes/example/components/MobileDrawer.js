@@ -65,10 +65,10 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
 
   return (
     <>
-      {/* 汉堡菜单按钮：桌面端+移动端都显示 */}
+      {/* 汉堡菜单按钮：仅移动端显示，桌面端不需要抽屉 */}
       <button
         onClick={() => (isOpen ? closeDrawer() : setIsOpen(true))}
-        className='mobile-menu-btn fixed left-2 z-[60] w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100/90 dark:bg-zinc-800/90 backdrop-blur shadow-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors'
+        className='mobile-menu-btn md:hidden fixed left-2 z-[60] w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100/90 dark:bg-zinc-800/90 backdrop-blur shadow-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors'
         style={{ top: 'var(--menu-btn-top, 0.5rem)' }}
         aria-label={isEn ? 'Open menu' : '打开菜单'}>
         <i className={`fas ${isOpen ? 'fa-times' : 'fa-bars'} text-base`}></i>
@@ -76,7 +76,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
 
       {/* 遮罩层 */}
       <div
-        className={`fixed inset-0 z-[65] bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`md:hidden fixed inset-0 z-[65] bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={closeDrawer}>
@@ -84,7 +84,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
 
       {/* 抽屉面板 */}
       <div
-        className={`fixed top-0 left-0 z-[70] h-full w-[280px] max-w-[85vw] bg-white dark:bg-gray-900 shadow-xl transform transition-transform duration-300 ease-in-out overflow-y-auto flex flex-col ${
+        className={`md:hidden fixed top-0 left-0 z-[70] h-full w-[280px] max-w-[85vw] bg-white dark:bg-gray-900 shadow-xl transform transition-transform duration-300 ease-in-out overflow-y-auto flex flex-col ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         role='dialog'
