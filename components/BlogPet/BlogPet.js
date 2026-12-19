@@ -67,6 +67,7 @@ export function BlogPet() {
   const actionTimerRef = useRef(null)
   const actionSeqRef = useRef(0) // 动作序号：新动作打断旧动作，旧定时器失效
   const claimedRef = useRef(false) // 本实例是否抢到了单例名额
+  const walkDirRef = useRef(1) // 走动方向：1 向右 / -1 向左，贴边时反转
   const live2dRef = useRef(null)
   const messagesRef = useRef([])
   const moodTimerRef = useRef(null)
@@ -314,9 +315,13 @@ export function BlogPet() {
         const size = getPetSize(vp.width, PET_CONFIG.size)
         const base = positionRef.current ||
           defaultPosition(size, vp, PET_CONFIG.offset, PET_CONFIG.edge)
-        // 位移至少 70px，保证肉眼可见；朝页面中间走，走动方向与朝向一致
-        const toCenter = base.x + size / 2 < vp.width / 2 ? 1 : -1
-        let dx = randomInt(70, PET_CONFIG.wander.range) * toCenter
+        // 位移至少 70px，保证肉眼可见。走动方向：在最左侧往右侧移动、
+        // 在最右侧往左侧移动，中间保持上次方向来回踱步；走动中朝向与方向一致，
+        // 停下待机后朝向页面中间（见下方朝向 effect）
+        if (base.x <= PET_CONFIG.edge + 60) walkDirRef.current = 1
+        else if (base.x >= vp.width - size - PET_CONFIG.edge - 60)
+          walkDirRef.current = -1
+        let dx = randomInt(70, PET_CONFIG.wander.range) * walkDirRef.current
         if (base.x + dx < PET_CONFIG.edge) dx = Math.abs(dx)
         if (base.x + dx > vp.width - size - PET_CONFIG.edge) dx = -Math.abs(dx)
         const target = clampPosition(
