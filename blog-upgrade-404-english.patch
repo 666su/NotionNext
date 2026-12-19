@@ -1,0 +1,317 @@
+diff --git a/blog.config.js b/blog.config.js
+--- a/blog.config.js
++++ b/blog.config.js
+@@ -9,7 +9,7 @@
+   
+   THEME: process.env.NEXT_PUBLIC_THEME || 'example', // 当前主题，在themes文件夹下可找到所有支持的主题；主题名称就是文件夹名，例如 claude,endspace,example,fukasawa,fuwari,gitbook,heo,hexo,landing,matery,medium,next,nobelium,plog,simple
+   LANG: process.env.NEXT_PUBLIC_LANG || 'zh-CN', // e.g 'zh-CN','en-US'  see /lib/lang.js for more.
+-  SINCE: process.env.NEXT_PUBLIC_SINCE || 2021, // e.g if leave this empty, current year will be used.
++  SINCE: process.env.NEXT_PUBLIC_SINCE || 2026, // e.g if leave this empty, current year will be used.
+ 
+   PSEUDO_STATIC: process.env.NEXT_PUBLIC_PSEUDO_STATIC || false, // 伪静态路径，开启后所有文章URL都以 .html 结尾。
+   NEXT_REVALIDATE_SECOND: process.env.NEXT_PUBLIC_REVALIDATE_SECOND || 60, // 更新缓存间隔 单位(秒)；即每个页面有60秒的纯静态期、此期间无论多少次访问都不会抓取notion数据；调大该值有助于节省Vercel资源、同时提升访问速率，但也会使文章更新有延迟。
+@@ -19,7 +19,7 @@
+ 
+   AUTHOR: process.env.NEXT_PUBLIC_AUTHOR || 'Jason', // 您的昵称 例如 tangly1024
+   BIO: process.env.NEXT_PUBLIC_BIO || '一个普通的研究生🍚', // 作者简介
+-  LINK: process.env.NEXT_PUBLIC_LINK || 'https://tangly1024.com', // 网站地址
++  LINK: process.env.NEXT_PUBLIC_LINK || 'https://blog.20240606.xyz', // 网站地址
+   KEYWORDS: process.env.NEXT_PUBLIC_KEYWORD || 'Jason, 博客', // 网站关键词 英文逗号隔开
+   BLOG_FAVICON: process.env.NEXT_PUBLIC_FAVICON || '/favicon.ico', // blog favicon 配置, 默认使用 /public/favicon.ico，支持在线图片，如 https://img.imesong.com/favicon.png
+   BEI_AN: process.env.NEXT_PUBLIC_BEI_AN || '', // 备案号 闽ICP备XXXXXX
+diff --git a/lib/build/staticPaths.js b/lib/build/staticPaths.js
+--- a/lib/build/staticPaths.js
++++ b/lib/build/staticPaths.js
+@@ -57,9 +57,16 @@
+     }
+   }
+ 
+-  const priorityPages = getPriorityPages(allPages) || []
++  // 文章量不大（几十篇量级）时预构建全部页面，避免未预构建文章
++  // 首次访问走 blocking 生成时因 Notion 拉取抖动返回并缓存 404。
++  // 只有页面数超过阈值才退回只预构建优先页面。
++  const MAX_PREBUILD_PAGES = 200
++  const prebuildPages =
++    allPages.length <= MAX_PREBUILD_PAGES
++      ? allPages
++      : getPriorityPages(allPages) || []
+   return {
+-    paths: priorityPages.filter(filterFn).map(mapPageToParams),
++    paths: prebuildPages.filter(filterFn).map(mapPageToParams),
+     fallback: 'blocking'
+   }
+ }
+diff --git a/lib/db/SiteDataApi.js b/lib/db/SiteDataApi.js
+--- a/lib/db/SiteDataApi.js
++++ b/lib/db/SiteDataApi.js
+@@ -422,8 +422,28 @@
+   console.log(`[${taskId}] 🕒 开始解析文章: ${fullSlug || lastSegment} @ ${new Date().toISOString()}`)
+ 
+   // 拉全站数据
++  // Notion 拉取失败时会返回兜底数据（allPages 只有 oops 占位页）。
++  // 此时若直接判文章不存在，404 会被 ISR 缓存，访客首次打开正常文章
++  // 也会看到 404。先重试几次，仍失败则抛错，让 Next 保留旧页面/返回
++  // 5xx，而不是把一次上游抖动缓存成 404。
+   const step1Start = Date.now()
+-  const props = await fetchGlobalAllData({ from: source, locale })
++  let props = await fetchGlobalAllData({ from: source, locale })
++  for (
++    let attempt = 1;
++    attempt <= 3 && isFallbackSiteData(props);
++    attempt++
++  ) {
++    console.warn(
++      `[${taskId}] [resolvePostProps] Notion 数据拉取失败，第 ${attempt} 次重试`
++    )
++    await new Promise(resolve => setTimeout(resolve, 800 * attempt))
++    props = await fetchGlobalAllData({ from: source, locale })
++  }
++  if (isFallbackSiteData(props)) {
++    throw new Error(
++      `[resolvePostProps] Notion 数据拉取失败，拒绝把 ${fullSlug} 缓存为 404`
++    )
++  }
+   const step1End = Date.now()
+   console.log(`[${taskId}] ⏱ fetchGlobalAllData 耗时: ${step1End - step1Start}ms @ ${new Date().toISOString()}`)
+ 
+diff --git a/pages/[prefix]/[slug]/index.js b/pages/[prefix]/[slug]/index.js
+--- a/pages/[prefix]/[slug]/index.js
++++ b/pages/[prefix]/[slug]/index.js
+@@ -40,9 +40,12 @@
+ 
+   return {
+     props,
++    // 真 404 只缓存 10 秒，避免上游抖动造成的误判 404 长时间挂着
+     revalidate: isStaticExport
+       ? undefined
+-      : siteConfig(
++      : !props.post
++        ? 10
++        : siteConfig(
+         'NEXT_REVALIDATE_SECOND',
+         BLOG.NEXT_REVALIDATE_SECOND,
+         props.NOTION_CONFIG
+diff --git a/pages/[prefix]/index.js b/pages/[prefix]/index.js
+--- a/pages/[prefix]/index.js
++++ b/pages/[prefix]/index.js
+@@ -139,9 +139,12 @@
+ 
+   return {
+     props,
++    // 真 404 只缓存 10 秒，避免上游抖动造成的误判 404 长时间挂着
+     revalidate: isStaticExport
+       ? undefined
+-      : siteConfig(
++      : !props.post
++        ? 10
++        : siteConfig(
+         'NEXT_REVALIDATE_SECOND',
+         BLOG.NEXT_REVALIDATE_SECOND,
+         props.NOTION_CONFIG
+diff --git a/pages/en.js b/pages/en.js
+new file mode 100644
+--- /dev/null
++++ b/pages/en.js
+@@ -0,0 +1,172 @@
++import Head from 'next/head'
++import Link from 'next/link'
++
++/**
++ * English home page.
++ *
++ * The blog content lives in a Chinese Notion database. Until a full
++ * English database is configured (NOTION_PAGE_ID=zh-id,en:en-id),
++ * this page gives English readers a real entry point instead of a 404:
++ * who Jason is, what the series are about, and English summaries of
++ * representative posts linking to the Chinese originals.
++ */
++
++const SERIES = [
++  {
++    name: 'DeepSeek Harness',
++    count: 10,
++    description:
++      'Building and living with a local AI agent: deployment, desktop and mobile clients, plugins, skills, and a free local search router.'
++  },
++  {
++    name: 'Home Network & Proxy Lab',
++    count: 4,
++    description:
++      'Soft-router and chained-proxy experiments, from buying nodes to running a $2.69/month static residential IP as the second hop.'
++  },
++  {
++    name: 'Open-Source Tools',
++    count: 3,
++    description:
++      'Tools I actually use every day, including a Windows file manager, a translation plugin, and a campus-network auto-reconnect utility I wrote.'
++  },
++  {
++    name: 'Building This Blog',
++    count: 2,
++    description:
++      'How this site was built with NotionNext, Vercel and Cloudflare, including domain planning and deployment notes.'
++  }
++]
++
++const FEATURED = [
++  {
++    title: 'From AWS signup to a working node: a complete VPS deployment log',
++    href: '/article/proxy04',
++    summary:
++      'Registering for AWS, launching an instance, configuring security groups and getting the node running — with screenshots, costs and every pitfall along the way.'
++  },
++  {
++    title: 'The second hop of my chained proxy is now a $2.69/month static residential IP',
++    href: '/article/proxy05',
++    summary:
++      'Why I replaced the second hop, what it costs, how it is configured, and how it performed in real use.'
++  },
++  {
++    title: '16 skills, one slash command each: turning daily explanations into automation',
++    href: '/article/dsh09',
++    summary:
++      'A tour of the agent skills I use daily, and how merging four search skills into one made research a single command.'
++  },
++  {
++    title: 'Campus network drops at midnight, so I wrote a 10-second auto-reconnect tool',
++    href: '/article/open-source03',
++    summary:
++      'Designing a small utility that detects disconnects and reconnects automatically, with option comparisons and test results.'
++  }
++]
++
++export default function EnglishHome() {
++  return (
++    <>
++      <Head>
++        <title>Jason&apos;s Blog | AI agents, open-source tools and network labs</title>
++        <meta
++          name='description'
++          content='Hands-on build logs from a graduate student developer: local AI agents, open-source tools, VPS and home-network experiments. Only things I have actually run, with costs and pitfalls included.'
++        />
++        <link rel='canonical' href='https://blog.20240606.xyz/en' />
++        <link rel='alternate' hrefLang='zh-CN' href='https://blog.20240606.xyz/' />
++        <link rel='alternate' hrefLang='en' href='https://blog.20240606.xyz/en' />
++        <meta property='og:title' content="Jason's Blog" />
++        <meta
++          property='og:description'
++          content='AI agents, open-source tools and network labs — hands-on build logs with costs and pitfalls.'
++        />
++        <meta property='og:type' content='website' />
++        <meta property='og:url' content='https://blog.20240606.xyz/en' />
++        <meta property='og:locale' content='en_US' />
++      </Head>
++
++      <main className='mx-auto max-w-3xl px-5 py-14 text-zinc-800 dark:text-zinc-100'>
++        <header className='mb-12'>
++          <p className='mb-3 text-sm font-medium uppercase tracking-widest text-blue-500'>
++            Jason&apos;s Blog
++          </p>
++          <h1 className='mb-4 text-4xl font-bold leading-tight'>
++            AI agents, open-source tools and network labs
++          </h1>
++          <p className='text-lg leading-relaxed text-zinc-600 dark:text-zinc-300'>
++            I&apos;m Jason, a graduate student developer. This blog is my
++            build log: I only write about things I have actually deployed
++            or used, with real costs, configurations and the pitfalls I hit
++            along the way. Full English translations are on the way; for
++            now, the summaries below link to the Chinese originals.
++          </p>
++          <div className='mt-6 flex gap-3 text-sm'>
++            <Link
++              href='/'
++              className='rounded-md border border-zinc-300 px-4 py-2 hover:border-blue-400 dark:border-zinc-600'
++            >
++              中文首页
++            </Link>
++            <Link
++              href='/about'
++              className='rounded-md border border-zinc-300 px-4 py-2 hover:border-blue-400 dark:border-zinc-600'
++            >
++              About me
++            </Link>
++            <a
++              href='/rss/feed.xml'
++              className='rounded-md border border-zinc-300 px-4 py-2 hover:border-blue-400 dark:border-zinc-600'
++            >
++              RSS
++            </a>
++          </div>
++        </header>
++
++        <section className='mb-12'>
++          <h2 className='mb-5 text-2xl font-semibold'>Series</h2>
++          <div className='grid gap-4 sm:grid-cols-2'>
++            {SERIES.map(series => (
++              <article
++                key={series.name}
++                className='rounded-xl border border-zinc-200 p-5 dark:border-zinc-700'
++              >
++                <h3 className='mb-1 font-semibold'>{series.name}</h3>
++                <p className='mb-2 text-xs uppercase tracking-wide text-zinc-400'>
++                  {series.count} posts
++                </p>
++                <p className='text-sm leading-relaxed text-zinc-600 dark:text-zinc-300'>
++                  {series.description}
++                </p>
++              </article>
++            ))}
++          </div>
++        </section>
++
++        <section>
++          <h2 className='mb-5 text-2xl font-semibold'>Featured posts</h2>
++          <div className='space-y-6'>
++            {FEATURED.map(post => (
++              <article key={post.href}>
++                <h3 className='mb-1 text-lg font-semibold'>
++                  <Link href={post.href} className='hover:text-blue-500'>
++                    {post.title}
++                  </Link>
++                </h3>
++                <p className='text-sm leading-relaxed text-zinc-600 dark:text-zinc-300'>
++                  {post.summary}{' '}
++                  <span className='text-zinc-400'>(Chinese original)</span>
++                </p>
++              </article>
++            ))}
++          </div>
++        </section>
++
++        <footer className='mt-14 border-t border-zinc-200 pt-6 text-sm text-zinc-400 dark:border-zinc-700'>
++          © 2026 Jason&apos;s Blog · Built with NotionNext
++        </footer>
++      </main>
++    </>
++  )
++}
+diff --git a/themes/example/components/SettingsDropdown.js b/themes/example/components/SettingsDropdown.js
+--- a/themes/example/components/SettingsDropdown.js
++++ b/themes/example/components/SettingsDropdown.js
+@@ -43,6 +43,7 @@
+   const [isOpen, setIsOpen] = useState(false)
+   const [fontScale, setFontScale] = useState(1)
+   const [isDark, setIsDark] = useState(false)
++  const [isEn, setIsEn] = useState(false)
+   const ref = useRef(null)
+ 
+   // 通知订阅状态
+@@ -68,6 +69,7 @@
+       }
+     } catch (e) {}
+     setIsDark(document.documentElement.classList.contains('dark'))
++    setIsEn(window.location.pathname === '/en' || window.location.pathname.startsWith('/en/'))
+   }, [])
+ 
+   // 初始化通知订阅
+@@ -364,8 +366,8 @@
+           <div className='px-4 py-3'>
+             <div className='text-xs font-semibold text-gray-400 dark:text-gray-500 mb-2 uppercase tracking-wider'>语言</div>
+             <div className='flex gap-1.5'>
+-              <a href='/' className='flex-1 py-1.5 rounded-md text-xs font-medium text-center bg-blue-500 text-white border border-blue-500'>中文</a>
+-              <a href='/en' className='flex-1 py-1.5 rounded-md text-xs font-medium text-center text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-zinc-600 hover:border-blue-300'>EN</a>
++              <a href='/' className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300' : 'bg-blue-500 text-white border-blue-500'}`}>中文</a>
++              <a href='/en' className={`flex-1 py-1.5 rounded-md text-xs font-medium text-center border ${isEn ? 'bg-blue-500 text-white border-blue-500' : 'text-gray-600 dark:text-gray-300 border-gray-200 dark:border-zinc-600 hover:border-blue-300'}`}>EN</a>
+             </div>
+           </div>
+ 

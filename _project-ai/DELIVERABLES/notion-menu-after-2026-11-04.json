@@ -1,0 +1,911 @@
+{
+  "exportedAt": "2026-11-04T13:07:52.159Z",
+  "pageId": "8a7fa2db-becf-833f-82d9-01802a430ee3",
+  "collectionId": "5b6fa2db-becf-82be-a748-078407399db7",
+  "viewId": "e14fa2db-becf-833d-a4a5-885d46b5ac90",
+  "siteSpaceId": "930fa2db-becf-815e-b346-0003efda63a6",
+  "schema": {
+    "@NcA": {
+      "name": "password",
+      "type": "text"
+    },
+    "Dj]h": {
+      "name": "icon",
+      "type": "text"
+    },
+    "NX\\Q": {
+      "name": "date",
+      "type": "date",
+      "date_format": "YYYY/MM/DD"
+    },
+    "]Obv": {
+      "name": "series",
+      "type": "select",
+      "options": [
+        {
+          "id": "P~@L",
+          "color": "brown",
+          "value": "Cloudflare建站实践"
+        },
+        {
+          "id": "Jazc",
+          "color": "green",
+          "value": "软路由折腾系列"
+        },
+        {
+          "id": "h|Pj",
+          "color": "gray",
+          "value": "开源工具推荐"
+        },
+        {
+          "id": "7d0fcca4-0ea6-4b05-8faa-ee22445028bf",
+          "color": "blue",
+          "value": "DeepSeek Harness "
+        },
+        {
+          "id": "32d4cabc-d496-4af7-9542-9efdbe63e105",
+          "color": "red",
+          "value": "DeepSeek Harness"
+        }
+      ]
+    },
+    "`gQ~": {
+      "name": "type",
+      "type": "select",
+      "options": [
+        {
+          "id": "5aff2f95-fd1e-489b-8840-bf10bc9519cb",
+          "color": "purple",
+          "value": "Post"
+        },
+        {
+          "id": "374d2bc6-a144-4832-8ca4-474aaae0ea1f",
+          "color": "orange",
+          "value": "Page"
+        },
+        {
+          "id": "95b7fea5-98b3-476e-892f-79e8f36d0633",
+          "color": "brown",
+          "value": "Notice"
+        },
+        {
+          "id": "2287395b-9f64-4852-b46f-ff3df4b4acef",
+          "color": "yellow",
+          "value": "Menu"
+        },
+        {
+          "id": "50fefd65-c28e-4806-9183-aa12995f11f3",
+          "color": "pink",
+          "value": "SubMenu"
+        },
+        {
+          "id": "b945f57d-dbcc-4603-9fab-5cfe447aad1b",
+          "color": "red",
+          "value": "Config"
+        }
+      ]
+    },
+    "bB{M": {
+      "name": "category",
+      "type": "select",
+      "options": [
+        {
+          "id": "a4dcd33a-34a7-4c33-b9c2-92d3a5248f06",
+          "color": "pink",
+          "value": "知行合一"
+        },
+        {
+          "id": "8282ff59-f160-40c3-ab7e-6e970a0a64d5",
+          "color": "purple",
+          "value": "技术分享"
+        },
+        {
+          "id": "edd604ab-fda7-4d9b-964a-e7de536c05a0",
+          "color": "orange",
+          "value": "心情随笔"
+        }
+      ]
+    },
+    "c{wT": {
+      "name": "CAN_COPY",
+      "type": "text"
+    },
+    "d]hq": {
+      "name": "slug",
+      "type": "text"
+    },
+    "o[mk": {
+      "name": "number",
+      "type": "text"
+    },
+    "sD^m": {
+      "name": "tags",
+      "type": "multi_select",
+      "options": [
+        {
+          "id": "d9f66761-0396-4e80-be5c-2ab6c7f8ba86",
+          "color": "red",
+          "value": "推荐"
+        },
+        {
+          "id": "438bae9c-df52-4fb0-8288-791c5ee8625c",
+          "color": "yellow",
+          "value": "思考"
+        },
+        {
+          "id": "25b1074b-a3fa-49f5-82cd-a37d85c5666f",
+          "color": "pink",
+          "value": "工具"
+        },
+        {
+          "id": "1e90f00e-8f1b-4665-8e69-92f0791bde56",
+          "color": "pink",
+          "value": "开发"
+        },
+        {
+          "id": "2382b30f-9881-4a8b-ae7f-2d34979c4fb9",
+          "color": "brown",
+          "value": "建站"
+        },
+        {
+          "id": "aee71aaa-ce5e-411b-af05-e41840bad389",
+          "color": "orange",
+          "value": "cli"
+        },
+        {
+          "id": "906d6650-23d2-4948-b0b2-2eb199c85b2f",
+          "color": "gray",
+          "value": "developer-tools"
+        },
+        {
+          "id": "252b48f6-b46a-4ef6-91a9-04b92aec5bb2",
+          "color": "blue",
+          "value": "brainstorming"
+        },
+        {
+          "id": "47742601-bd8e-41cb-b665-aa5c19b85022",
+          "color": "default",
+          "value": "coding"
+        },
+        {
+          "id": "f1fc6fa6-e5b7-48b0-b79b-81eeb8153232",
+          "color": "green",
+          "value": "obra"
+        },
+        {
+          "id": "b6ed4823-bf3e-4f4a-8b61-37b0e0e2b70a",
+          "color": "purple",
+          "value": "sdlc"
+        },
+        {
+          "id": "fd99a9ad-fa44-4aa0-b67d-f7616f4d2881",
+          "color": "gray",
+          "value": "skills"
+        },
+        {
+          "id": "41742000-6b0c-4414-9159-75e3793cb046",
+          "color": "brown",
+          "value": "chinese"
+        },
+        {
+          "id": "60d77197-72d0-402d-807d-9b442f59d5b3",
+          "color": "pink",
+          "value": "content-curation"
+        },
+        {
+          "id": "fb6859e1-b1bf-4f62-84d9-6637aae46354",
+          "color": "brown",
+          "value": "daily-digest"
+        },
+        {
+          "id": "6ad33e7c-1d1d-4f14-8783-b2834afdeafb",
+          "color": "green",
+          "value": "docker-compose"
+        },
+        {
+          "id": "d2d9b70c-7397-438b-807a-7467e95a84d8",
+          "color": "yellow",
+          "value": "mcp"
+        },
+        {
+          "id": "f8136d5b-ec99-4db8-884f-6111ec1b28e5",
+          "color": "gray",
+          "value": "deepseek"
+        },
+        {
+          "id": "4a4e30f0-d172-4b77-b662-c99ce5d271b6",
+          "color": "gray",
+          "value": "gemma"
+        },
+        {
+          "id": "0df42460-62df-4f42-8d26-8c5ddd270c03",
+          "color": "orange",
+          "value": "gemma3"
+        },
+        {
+          "id": "a233c494-86a4-40eb-b192-991ae027802f",
+          "color": "blue",
+          "value": "glm"
+        },
+        {
+          "id": "8b81966a-0af3-4274-88f2-f2a0ce861754",
+          "color": "purple",
+          "value": "go"
+        },
+        {
+          "id": "b9578b9d-a25a-46f1-b11f-23589bb3fbf7",
+          "color": "red",
+          "value": "batch-processing"
+        },
+        {
+          "id": "064ca595-ea82-4077-9789-3201b6e6c0e5",
+          "color": "red",
+          "value": "batch-script"
+        },
+        {
+          "id": "cae7bbc3-dfcc-4ac3-8ce8-b608c56ffce8",
+          "color": "default",
+          "value": "code-free"
+        },
+        {
+          "id": "f0baeba6-a4d4-4ce5-ab4d-43b6c0a9ebd8",
+          "color": "orange",
+          "value": "crawler"
+        },
+        {
+          "id": "3f4dac65-adb7-4eda-9fe9-68978bcdfeec",
+          "color": "default",
+          "value": "data-collection"
+        },
+        {
+          "id": "e777fa92-5418-4a04-a9c7-96cea521a78f",
+          "color": "blue",
+          "value": "adobe"
+        },
+        {
+          "id": "b577a9de-23ec-4db8-8f48-135fe9d0cf9c",
+          "color": "default",
+          "value": "art"
+        },
+        {
+          "id": "4348e07d-3970-4857-bca4-f7bfe4b03917",
+          "color": "default",
+          "value": "rust"
+        },
+        {
+          "id": "b1c37063-02b5-42ca-9890-c4153946de40",
+          "color": "gray",
+          "value": "video"
+        },
+        {
+          "id": "741dad18-c76e-4d1f-98fd-37f925247d8f",
+          "color": "pink",
+          "value": "video-editing"
+        },
+        {
+          "id": "db4e4465-cfc4-4bdc-87ef-c592e7788c4b",
+          "color": "red",
+          "value": "claude-code"
+        },
+        {
+          "id": "41501000-5f97-411a-a34e-4e8ac718f15a",
+          "color": "green",
+          "value": "codex"
+        },
+        {
+          "id": "4451bc5d-92a9-4da6-aa19-d69aeed92173",
+          "color": "brown",
+          "value": "gemini-cli"
+        },
+        {
+          "id": "0125dfd4-0722-453e-97ae-18fc0575dc5b",
+          "color": "gray",
+          "value": "macos"
+        },
+        {
+          "id": "821a2e88-2780-4290-80be-d66bf518729e",
+          "color": "pink",
+          "value": "搜索"
+        }
+      ]
+    },
+    "wz|S": {
+      "name": "summary",
+      "type": "text"
+    },
+    "title": {
+      "name": "title",
+      "type": "title"
+    },
+    "f211bdc0-ee00-4186-9a7d-f68c055ec2ee": {
+      "name": "status",
+      "type": "select",
+      "options": [
+        {
+          "id": "7abc61d4-b405-480d-b699-12588755fa65",
+          "color": "red",
+          "value": "Published"
+        },
+        {
+          "id": "d1242312-e0a8-456d-b8f0-6e998e2c4fb2",
+          "color": "orange",
+          "value": "Invisible"
+        },
+        {
+          "id": "41d5f5c6-b53c-42bc-8e0f-fc9402048480",
+          "color": "yellow",
+          "value": "Draft"
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "order": 1,
+      "id": "9defa2db-becf-82df-b883-81991bd3012f",
+      "title": "域名注册与规划",
+      "type": "Post",
+      "status": "Published",
+      "slug": "Cloudflare01",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "id": "812fa2db-becf-8374-8455-0182712547a8",
+      "title": "Cloudflare 建站实践：NotionNext + Vercel 搭建我的个人博客系统",
+      "type": "Post",
+      "status": "Published",
+      "slug": "Cloudflare02",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 3,
+      "id": "2bffa2db-becf-8352-ad0a-81e991cf026e",
+      "title": "从购买机场节点到搭建代理环境",
+      "type": "Post",
+      "status": "Published",
+      "slug": "proxy01",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 4,
+      "id": "183fa2db-becf-836c-ade6-01614dec51dd",
+      "title": "快速搭建链式代理",
+      "type": "Post",
+      "status": "Published",
+      "slug": "proxy02",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 5,
+      "id": "c9bfa2db-becf-83e4-bbfd-8107db9e06bd",
+      "title": "Files—打造更高效的 Windows 文件管理体验",
+      "type": "Post",
+      "status": "Published",
+      "slug": "open-source01",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 6,
+      "id": "3eafa2db-becf-81cf-bd3e-f3d6c9473c42",
+      "title": "KISS Translator—我看英文网页和 YouTube 都靠这个开源插件",
+      "type": "Post",
+      "status": "Published",
+      "slug": "open-source04",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 7,
+      "id": "a39fa2db-becf-83e2-bee6-815ed8ffa3be",
+      "title": "不用复杂配置，本地部署 DeepSeek Harness，体验属于自己的 AI Agent",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh01",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 8,
+      "id": "240fa2db-becf-8336-aeeb-81914e2abe9d",
+      "title": "解决 DeepSeek Harness 关闭终端失效问题，让 AI Agent 后台运行",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh02",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 9,
+      "id": "3e9fa2db-becf-811a-bdf8-cf563198c65b",
+      "title": "给 DeepSeek Harness 做个桌面端：400 KB 的 Windows 应用是怎么写出来的",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh03",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 10,
+      "id": "3e9fa2db-becf-812f-88ee-e449f3be688c",
+      "title": "把 DeepSeek Harness 装进手机，全屏当一个 App 用",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh04",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 11,
+      "id": "3e9fa2db-becf-8160-b079-f6d352f974ec",
+      "title": "给 AI Agent 装个远程驾驶舱：手机上看状态、发指令、一键重启",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh05",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 12,
+      "id": "3e9fa2db-becf-81c3-a0ed-e3871552ba58",
+      "title": "把博客写作接进 AI Agent：DSH + Notion 的实际用法",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh06",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 13,
+      "id": "40cfa2db-becf-810c-9188-d83a705995ac",
+      "title": "搜索开始按次收费之后：给 DSH 搭一套不花钱的本地搜索路由",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh08",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 14,
+      "id": "405fa2db-becf-81d1-81be-f1e6c2e7de22",
+      "title": "18 个 DSH 插件推荐：装上它们，Agent 才算真能用",
+      "type": "Post",
+      "status": "Published",
+      "slug": "dsh07",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 15,
+      "id": "29efa2db-becf-8301-b903-01a508d138c2",
+      "title": "配置中心",
+      "type": "Config",
+      "status": "Published",
+      "slug": "",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Config"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 16,
+      "id": "485fa2db-becf-8347-81fe-0102eb611373",
+      "title": "公告",
+      "type": "Notice",
+      "status": "Published",
+      "slug": "gonggao",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Notice"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 17,
+      "id": "b84fa2db-becf-8298-8a09-814c83451dfd",
+      "title": "模板说明",
+      "type": "Post",
+      "status": "Invisible",
+      "slug": "guide",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Post"
+          ]
+        ],
+        "status": [
+          [
+            "Invisible"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 18,
+      "id": "a07fa2db-becf-8358-a33c-815083080db6",
+      "title": "友链",
+      "type": "Page",
+      "status": "Published",
+      "slug": "links",
+      "icon": "fas fa-link",
+      "raw": {
+        "type": [
+          [
+            "Page"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 19,
+      "id": "e20fa2db-becf-8246-8033-81488d267829",
+      "title": "资源链接",
+      "type": "Menu",
+      "status": "Published",
+      "slug": "links",
+      "icon": "fas fa-link",
+      "raw": {
+        "type": [
+          [
+            "Menu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 20,
+      "id": "6cb9c492-fb53-4fb4-aeb3-63203e9dff5f",
+      "title": "技术探索",
+      "type": "Menu",
+      "status": "Published",
+      "slug": "#",
+      "icon": "fas fa-microchip",
+      "raw": {
+        "type": [
+          [
+            "Menu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 21,
+      "id": "234a2985-ef20-4d42-8722-827567b46528",
+      "title": "Cloudflare建站",
+      "type": "SubMenu",
+      "status": "Published",
+      "slug": "/series/Cloudflare建站实践",
+      "icon": "fas fa-cloud",
+      "raw": {
+        "type": [
+          [
+            "SubMenu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 22,
+      "id": "fdb0d20d-cc14-460f-970f-88a01d3e05a3",
+      "title": "软路由系列",
+      "type": "SubMenu",
+      "status": "Published",
+      "slug": "/series/软路由折腾系列",
+      "icon": "fas fa-network-wired",
+      "raw": {
+        "type": [
+          [
+            "SubMenu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 23,
+      "id": "aebc984d-0d75-4151-a926-284ecd1d3ac3",
+      "title": "AI与开源",
+      "type": "Menu",
+      "status": "Published",
+      "slug": "#",
+      "icon": "fas fa-brain",
+      "raw": {
+        "type": [
+          [
+            "Menu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 24,
+      "id": "f095f05c-7011-4592-b44a-5eeac615484d",
+      "title": "DeepSeek Harness",
+      "type": "SubMenu",
+      "status": "Published",
+      "slug": "/series/DeepSeek Harness",
+      "icon": "fas fa-robot",
+      "raw": {
+        "type": [
+          [
+            "SubMenu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 25,
+      "id": "f14cb229-04d8-4e82-b6be-cda03c102c63",
+      "title": "开源工具推荐",
+      "type": "SubMenu",
+      "status": "Published",
+      "slug": "/series/开源工具推荐",
+      "icon": "fas fa-github",
+      "raw": {
+        "type": [
+          [
+            "SubMenu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 26,
+      "id": "3b2fa2db-becf-8074-a5be-d31cd2fac229",
+      "title": "关于我",
+      "type": "Page",
+      "status": "Published",
+      "slug": "about",
+      "icon": "",
+      "raw": {
+        "type": [
+          [
+            "Page"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    },
+    {
+      "order": 27,
+      "id": "a3afa2db-becf-8289-a2bc-8193e4b054fa",
+      "title": "关于我",
+      "type": "Menu",
+      "status": "Published",
+      "slug": "/about",
+      "icon": "fas fa-info",
+      "raw": {
+        "type": [
+          [
+            "Menu"
+          ]
+        ],
+        "status": [
+          [
+            "Published"
+          ]
+        ]
+      }
+    }
+  ]
+}
