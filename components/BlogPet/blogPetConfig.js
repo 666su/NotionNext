@@ -21,7 +21,7 @@ export const PET_CONFIG = {
   asset: '/blog-pet/catboy-idle.png',
   assetAlt: '戴墨镜、红项圈金铃铛的白猫桌宠',
 
-  // 动作帧精灵图（AI 按博客小猫形象生成的 24 帧，文件 public/blog-pet/sprites/cat-sprites.webp）
+  // 动作帧精灵图（AI 按博客小猫形象生成的 31 帧（24+补帧7：24 眨眼/25 敲键盘过渡/26 走动过渡/27 咀嚼/28 困倦低头/29 挥爪过渡/30 伸懒腰打哈欠），文件 public/blog-pet/sprites/cat-sprites.webp）
   // 帧序：0 idle / 1-2 typing 敲键盘 / 3 thinking / 4 wave 挥爪 / 5 happy
   //       6 sleepy 打哈欠 / 7 stretch 伸懒腰 / 8 surprised / 9 fish 抱鱼
   //       10-11 tilt 歪头好奇 / 12-15 walk 走动 / 16-19 eat 吃小鱼干
@@ -29,17 +29,17 @@ export const PET_CONFIG = {
   sprite: {
     src: '/blog-pet/sprites/cat-sprites.webp',
     cellSize: 320,
-    frameCount: 24,
+    frameCount: 31,
     sequences: {
-      idle: [0, 10, 0, 11],
-      working: [1, 2],
-      happy: [5, 4],
+      idle: [0, 10, 0, 24, 0, 11],
+      working: [1, 25, 2, 25],
+      happy: [5, 29, 4, 29],
       thinking: [3, 0],
-      talking: [4, 0],
-      sleepy: [6, 7],
-      walking: [12, 13, 14, 15],
+      talking: [29, 4, 0],
+      sleepy: [6, 28, 7, 30],
+      walking: [12, 26, 13, 14, 26, 15],
       look: [8, 10],
-      eating: [16, 17, 18, 19],
+      eating: [16, 17, 27, 18, 27, 19],
       sunglasses: [20, 21, 22, 22, 23]
     },
     fps: {

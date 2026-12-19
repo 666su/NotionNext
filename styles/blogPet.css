@@ -65,8 +65,14 @@
 
 /* 朝向页面中间：精灵图默认朝右（尾巴在左、头在右），
    小猫在右半屏时水平翻转朝左，所有动作一致 */
+.blog-pet-pet {
+  --pet-flip: 1;
+}
+.blog-pet-pet.is-facing-left {
+  --pet-flip: -1;
+}
 .blog-pet-pet.is-facing-left .blog-pet-figure {
-  transform: scaleX(-1);
+  transform: scaleX(var(--pet-flip));
 }
 
 /* Live2D 画布：交给 SDK 渲染，交互事件仍由外层按钮处理 */
@@ -97,10 +103,10 @@
 @keyframes blog-pet-bob {
   0%,
   100% {
-    transform: translateY(0) rotate(-0.6deg);
+    transform: translateY(0) rotate(-0.6deg) scaleX(var(--pet-flip, 1));
   }
   50% {
-    transform: translateY(-4px) rotate(0.6deg);
+    transform: translateY(-4px) rotate(0.6deg) scaleX(var(--pet-flip, 1));
   }
 }
 
@@ -177,10 +183,10 @@ html.dark .blog-pet-ground {
 @keyframes blog-pet-bob {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scaleX(var(--pet-flip, 1));
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-6px) scaleX(var(--pet-flip, 1));
   }
 }
 
@@ -271,10 +277,10 @@ html.dark .blog-pet-ground {
 @keyframes blog-pet-step {
   0%,
   100% {
-    transform: translateY(0) rotate(-2deg);
+    transform: translateY(0) rotate(-2deg) scaleX(var(--pet-flip, 1));
   }
   50% {
-    transform: translateY(-4px) rotate(2deg);
+    transform: translateY(-4px) rotate(2deg) scaleX(var(--pet-flip, 1));
   }
 }
 
