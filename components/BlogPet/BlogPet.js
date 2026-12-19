@@ -315,9 +315,10 @@ export function BlogPet() {
         const size = getPetSize(vp.width, PET_CONFIG.size)
         const base = positionRef.current ||
           defaultPosition(size, vp, PET_CONFIG.offset, PET_CONFIG.edge)
-        // 位移至少 70px，保证肉眼可见。走动方向：在最左侧往右侧移动、
-        // 在最右侧往左侧移动，中间保持上次方向来回踱步；走动中朝向与方向一致，
+        // 位移至少 70px，保证肉眼可见。走动方向自由随机（靠左也可往左走），
+        // 但到屏幕边缘必须掉头走回来，不贴边不动；走动中朝向与方向一致，
         // 停下待机后朝向页面中间（见下方朝向 effect）
+        walkDirRef.current = Math.random() < 0.5 ? -1 : 1
         if (base.x <= PET_CONFIG.edge + 60) walkDirRef.current = 1
         else if (base.x >= vp.width - size - PET_CONFIG.edge - 60)
           walkDirRef.current = -1
