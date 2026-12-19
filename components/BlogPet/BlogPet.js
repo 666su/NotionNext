@@ -509,11 +509,15 @@ export function BlogPet() {
       -PET_CONFIG.bubble.maxHistory
     )
     const summary = truncate(picked.summary, 40)
+    const quoted = title =>
+      isEn ? `“${title}”` : `《${title}》`
     return {
-      text: summary ? `《${truncate(picked.title, 20)}》${summary}` : `《${truncate(picked.title, 24)}》`,
+      text: summary
+        ? `${quoted(truncate(picked.title, 20))} ${summary}`
+        : quoted(truncate(picked.title, 24)),
       post: picked
     }
-  }, [])
+  }, [isEn])
 
   useEffect(() => {
     if (!mounted || !settings) return undefined
@@ -953,6 +957,7 @@ export function BlogPet() {
           onOpenArticle={openArticle}
           onMouseEnter={() => bubblePauseRef.current?.()}
           onMouseLeave={() => bubbleResumeRef.current?.()}
+          isEn={isEn}
         />
       )}
 

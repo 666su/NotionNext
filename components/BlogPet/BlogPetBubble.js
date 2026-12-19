@@ -3,7 +3,7 @@
  */
 'use client'
 
-export function BlogPetBubble({ bubble, style, placement = 'above', onClose, onOpenArticle, onMouseEnter, onMouseLeave }) {
+export function BlogPetBubble({ bubble, style, placement = 'above', onClose, onOpenArticle, onMouseEnter, onMouseLeave, isEn = false }) {
   if (!bubble) return null
 
   return (
@@ -19,7 +19,7 @@ export function BlogPetBubble({ bubble, style, placement = 'above', onClose, onO
         type='button'
         className='blog-pet-bubble-close'
         onClick={onClose}
-        aria-label='关闭提示'
+        aria-label={isEn ? 'Close tip' : '关闭提示'}
       >
         ×
       </button>
@@ -30,7 +30,7 @@ export function BlogPetBubble({ bubble, style, placement = 'above', onClose, onO
           className='blog-pet-bubble-link'
           onClick={() => onOpenArticle(bubble.post)}
         >
-          阅读《{bubble.post.title}》
+          {isEn ? `Read “${bubble.post.title}”` : `阅读《${bubble.post.title}》`}
         </button>
       )}
     </div>

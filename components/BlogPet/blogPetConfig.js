@@ -71,8 +71,8 @@ export const PET_CONFIG = {
   // 生命感：呼吸、摆动、偶尔散步、长时间无互动打瞌睡
   idle: { sleepAfter: 75000 },
   wander: {
-    interval: [22000, 40000], // 自己走动的间隔区间（ms）
-    range: 90, // 单次走动的最大位移（px）
+    interval: [6000, 12000], // 自己走动的间隔区间（ms）
+    range: 160, // 单次走动的最大位移（px）
     duration: 1500 // 走过去所需时间，与 CSS 过渡保持一致
   },
   // 小剧场动作：看烟花 / 吃东西

@@ -79,7 +79,7 @@ const RankList = ({ kind, items, loading, isEn }) => {
           {isEn ? meta.emptyEn : `暂无数据，${kind === 'views' ? '多来逛逛吧' : '快来抢首赞'}`}
         </div>
       ) : (
-        <div className='p-3'>
+        <div className='p-3 max-h-[70vh] overflow-y-auto'>
           <ul className='space-y-1'>
             {items.map((item, index) => (
               <li key={item.id || item.href || index}>
@@ -118,7 +118,7 @@ export const RankBoard = ({ posts }) => {
   const rankEnable = siteConfig('RANK_ENABLE', true, CONFIG)
   const viewEnable = siteConfig('RANK_VIEW_ENABLE', true, CONFIG)
   const likeEnable = false // 点赞榜已下线，代码侧强制关闭，不受 Notion 配置 RANK_LIKE_ENABLE 影响
-  const listSize = Number(siteConfig('RANK_LIST_SIZE', 10, CONFIG)) || 10
+  const listSize = 20 // 阅读榜固定 20 篇（点赞榜下线后扩大）
 
   useEffect(() => {
     mounted.current = true
