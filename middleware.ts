@@ -195,6 +195,18 @@ export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
     res.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 31536000, sameSite: 'lax' })
     return res
   }
+  // 首次访问自动分流（middleware 返回 next 会绕过 Next localeDetection，故在此实现）：
+  // 无手动 cookie 时按 Accept-Language，中文留中文站，其他去 /en；爬虫不重定向。
+  if (req.nextUrl.pathname === '/' && !req.cookies.get('NEXT_LOCALE')) {
+    const ua = req.headers.get('user-agent') || ''
+    const al = (req.headers.get('accept-language') || '').toLowerCase()
+    const isBot = /bot|crawler|spider|slurp|bingpreview/i.test(ua)
+    if (!isBot && al && !al.startsWith('zh')) {
+      const url = req.nextUrl.clone()
+      url.pathname = '/en'
+      return NextResponse.redirect(url)
+    }
+  }
   if (isAdminProtectedPath(req.nextUrl.pathname)) {
     const denied = await adminGuard(req)
     if (denied) return denied
