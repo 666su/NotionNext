@@ -184,6 +184,17 @@ async function adminGuard(req: NextRequest): Promise<Response | null> {
 }
 
 export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
+  // 语言切换兜底：?lang=zh-CN / ?lang=en 时服务端写 NEXT_LOCALE 并重定向到干净 URL，
+  // 避免前端写 cookie 与 Next i18n localeDetection 竞态导致点「中文」又被送回 /en。
+  const lang = req.nextUrl.searchParams.get('lang')
+  if (lang === 'zh-CN' || lang === 'en') {
+    const url = req.nextUrl.clone()
+    url.searchParams.delete('lang')
+    url.pathname = lang === 'en' ? '/en' : '/'
+    const res = NextResponse.redirect(url)
+    res.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 31536000, sameSite: 'lax' })
+    return res
+  }
   if (isAdminProtectedPath(req.nextUrl.pathname)) {
     const denied = await adminGuard(req)
     if (denied) return denied
