@@ -1,4 +1,5 @@
 import { siteConfig } from '@/lib/config'
+import { useGlobal } from '@/lib/global'
 import SmartLink from '@/components/SmartLink'
 import { useCallback, useEffect, useState } from 'react'
 import { MenuList } from './MenuList'
@@ -14,6 +15,10 @@ import Announcement from './Announcement'
  * 移动端：汉堡菜单 + 搜索图标
  */
 export const Header = props => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
+  const rawTitle = siteConfig('TITLE') || ''
+  const displayTitle = isEn ? rawTitle.replace(/\s+EN$/i, '') : rawTitle
   const [searchOpen, setSearchOpen] = useState(false)
 
   // 点击搜索弹出悬浮面板，不跳转页面
@@ -75,7 +80,7 @@ export const Header = props => {
               href='/'
               className='text-base md:text-xl font-semibold whitespace-nowrap'
             >
-              {siteConfig('TITLE')}
+              {displayTitle}
             </SmartLink>
           </div>
 
@@ -114,12 +119,12 @@ export const Header = props => {
               <button
                 type='button'
                 onClick={openSearch}
-                aria-label='搜索文章'
+                aria-label={isEn ? 'Search posts' : '搜索文章'}
                 className='
                   hidden md:flex
                   items-center
                   justify-between
-                  w-52
+                  w-36 xl:w-52 shrink
                   rounded-lg
                   border
                   border-gray-200
@@ -164,7 +169,7 @@ export const Header = props => {
                 type='button'
                 onClick={openSearch}
                 className='md:hidden text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition'
-                aria-label='搜索'>
+                aria-label={isEn ? 'Search' : '搜索'}>
                 <i className='fas fa-search'></i>
               </button>
 

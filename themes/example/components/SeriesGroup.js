@@ -2,6 +2,7 @@ import LazyImage from '@/components/LazyImage'
 import NotionIcon from '@/components/NotionIcon'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
+import { useGlobal } from '@/lib/global'
 import { getSeriesTheme } from '@/lib/utils/seriesTheme'
 import CONFIG from '../config'
 
@@ -11,6 +12,8 @@ import CONFIG from '../config'
  * 每个系列自动分配独特的图标和配色
  */
 export const SeriesGroup = ({ series, posts, columns = 2 }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   if (!posts || posts.length === 0) return null
 
   // 获取该系列的视觉主题（图标 + 配色）
@@ -26,7 +29,7 @@ export const SeriesGroup = ({ series, posts, columns = 2 }) => {
           </span>
           {series}
           <span className='text-sm font-normal text-gray-400 ml-2'>
-            {posts.length} 篇
+            {posts.length} {isEn ? (posts.length === 1 ? 'post' : 'posts') : '篇'}
           </span>
         </h2>
       </div>
@@ -53,6 +56,12 @@ export const SeriesGroup = ({ series, posts, columns = 2 }) => {
  * 编号徽章使用系列专属配色和图标
  */
 const SeriesCard = ({ post, size, theme }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
+  const visibleTags = (post.tags || []).filter(tag => {
+    const name = typeof tag === 'string' ? tag : tag?.name || ''
+    return name && !(isEn && /[\u4e00-\u9fff]/.test(name))
+  })
   const showCover =
     size === 1 &&
     siteConfig('EXAMPLE_POST_LIST_COVER', null, CONFIG) &&
@@ -111,9 +120,9 @@ const SeriesCard = ({ post, size, theme }) => {
           </span>
           <div className='flex items-center gap-3'>
             {/* 新增文章系列展示功能：显示文章标签 */}
-            {post.tags && post.tags.length > 0 && (
+            {visibleTags.length > 0 && (
               <div className='flex items-center gap-1 flex-wrap'>
-                {post.tags.slice(0, 3).map((tag, i) => {
+                {visibleTags.slice(0, 3).map((tag, i) => {
                   const tagName = typeof tag === 'string' ? tag : tag?.name || ''
                   if (!tagName) return null
                   return (
@@ -126,8 +135,8 @@ const SeriesCard = ({ post, size, theme }) => {
                     </SmartLink>
                   )
                 })}
-                {post.tags.length > 3 && (
-                  <span className='text-gray-300 dark:text-gray-600'>+{post.tags.length - 3}</span>
+                {visibleTags.length > 3 && (
+                  <span className='text-gray-300 dark:text-gray-600'>+{visibleTags.length - 3}</span>
                 )}
               </div>
             )}

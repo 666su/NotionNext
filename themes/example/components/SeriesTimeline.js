@@ -1,4 +1,5 @@
 import SmartLink from '@/components/SmartLink'
+import { useGlobal } from '@/lib/global'
 import { groupPostsBySeries } from '@/lib/utils/series'
 import { getSeriesTheme } from '@/lib/utils/seriesTheme'
 
@@ -8,6 +9,8 @@ import { getSeriesTheme } from '@/lib/utils/seriesTheme'
  * 每个系列使用独特的图标和配色
  */
 export const SeriesTimeline = ({ posts }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   if (!posts || posts.length === 0) return null
 
   const { grouped } = groupPostsBySeries(posts)
@@ -24,7 +27,7 @@ export const SeriesTimeline = ({ posts }) => {
     <aside className='w-full rounded shadow overflow-hidden mb-6'>
       <h3 className='text-sm bg-gray-100 text-gray-700 dark:bg-hexo-black-gray dark:text-gray-200 py-3 px-4 dark:border-hexo-black-gray border-b'>
         <i className='fas fa-layer-group mr-2'></i>
-        系列时间线
+        {isEn ? 'Series Timeline' : '系列时间线'}
       </h3>
 
       <div className='p-4'>
@@ -58,7 +61,8 @@ export const SeriesTimeline = ({ posts }) => {
                         {group.series}
                       </div>
                       <div className='text-xs text-gray-400 dark:text-gray-500 mt-0.5'>
-                        {group.posts.length} 篇
+                        {group.posts.length}{' '}
+                        {isEn ? (group.posts.length === 1 ? 'post' : 'posts') : '篇'}
                       </div>
                     </a>
                   </SmartLink>

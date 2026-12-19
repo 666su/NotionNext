@@ -2,6 +2,7 @@ import { useState } from 'react'
 import SmartLink from '@/components/SmartLink'
 import NotionIcon from '@/components/NotionIcon'
 import { siteConfig } from '@/lib/config'
+import { useGlobal } from '@/lib/global'
 import { groupPostsBySeries } from '@/lib/utils/series'
 import { getSeriesTheme } from '@/lib/utils/seriesTheme'
 import CONFIG from '../config'
@@ -12,6 +13,8 @@ import CONFIG from '../config'
  * 无 series 的文章直接以简洁列表显示
  */
 export const MobileSeriesList = ({ posts }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   if (!posts || posts.length === 0) return null
 
   const { grouped, ungrouped } = groupPostsBySeries(posts || [])
@@ -45,7 +48,7 @@ export const MobileSeriesList = ({ posts }) => {
                     {group.series}
                   </div>
                   <div className='text-xs text-gray-400 mt-0.5'>
-                    {group.posts.length} 篇文章
+                    {group.posts.length} {isEn ? (group.posts.length === 1 ? 'post' : 'posts') : '篇文章'}
                   </div>
                 </div>
               </div>
@@ -59,7 +62,7 @@ export const MobileSeriesList = ({ posts }) => {
                   <a
                     onClick={e => e.stopPropagation()}
                     className='text-xs text-blue-500 dark:text-blue-400 hover:underline px-2 py-1'>
-                    全部
+                    {isEn ? 'All' : '全部'}
                   </a>
                 </SmartLink>
                 <i
@@ -97,6 +100,12 @@ export const MobileSeriesList = ({ posts }) => {
  * 移动端系列内文章项（紧凑）
  */
 const MobilePostItem = ({ post, theme }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
+  const visibleTags = (post.tags || []).filter(tag => {
+    const name = typeof tag === 'string' ? tag : tag?.name || ''
+    return name && !(isEn && /[\u4e00-\u9fff]/.test(name))
+  })
   const hasNumber = post.number != null && String(post.number).trim() !== ''
 
   return (
@@ -116,9 +125,9 @@ const MobilePostItem = ({ post, theme }) => {
             <div className='text-xs text-gray-400 mt-1 flex items-center gap-3'>
               <span>{post.date?.start_date || post.createdTime || ''}</span>
               {/* 新增文章系列展示功能：显示标签 */}
-              {post.tags && post.tags.length > 0 && (
+              {visibleTags.length > 0 && (
                 <span className='flex items-center gap-1'>
-                  {post.tags.slice(0, 2).map((tag, i) => {
+                  {visibleTags.slice(0, 2).map((tag, i) => {
                     const tagName = typeof tag === 'string' ? tag : tag?.name || ''
                     if (!tagName) return null
                     return (

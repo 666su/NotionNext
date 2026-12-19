@@ -130,7 +130,7 @@ const LayoutBase = props => {
                   LAYOUT_SIDEBAR_REVERSE ? '' : 'order-first'
                 }`}
               >
-                <RankBoard />
+                <RankBoard posts={seriesSource} />
               </div>
             )}
           </div>

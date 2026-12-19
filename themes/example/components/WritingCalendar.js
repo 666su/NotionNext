@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useGlobal } from '@/lib/global'
 
 /**
  * 新增文章系列展示功能
@@ -6,6 +7,8 @@ import { useMemo, useState } from 'react'
  * GitHub 风格小格子热力图，不显示日期数字
  */
 export const WritingCalendar = ({ posts }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const now = new Date()
   const [viewYear, setViewYear] = useState(now.getFullYear())
   const [viewMonth, setViewMonth] = useState(now.getMonth()) // 0-based
@@ -18,7 +21,9 @@ export const WritingCalendar = ({ posts }) => {
     return years
   }, [])
 
-  const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+  const monthNames = isEn
+    ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    : ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
 
   const { daysInMonth, firstDayOfWeek, dateCountMap, totalThisMonth } = useMemo(() => {
     if (!posts || posts.length === 0) return { daysInMonth: 0, firstDayOfWeek: 0, dateCountMap: {}, totalThisMonth: 0 }
@@ -81,8 +86,8 @@ export const WritingCalendar = ({ posts }) => {
   return (
     <aside className='w-full rounded shadow overflow-hidden mb-6'>
       <h3 className='text-sm bg-gray-100 text-gray-700 dark:bg-hexo-black-gray dark:text-gray-200 py-3 px-4 dark:border-hexo-black-gray border-b flex items-center justify-between'>
-        <span><i className='fas fa-calendar-alt mr-2'></i>写作日历</span>
-        <span className='text-xs font-normal text-gray-400'>{totalThisMonth} 篇</span>
+        <span><i className='fas fa-calendar-alt mr-2'></i>{isEn ? 'Writing Calendar' : '写作日历'}</span>
+        <span className='text-xs font-normal text-gray-400'>{totalThisMonth} {isEn ? (totalThisMonth === 1 ? 'post' : 'posts') : '篇'}</span>
       </h3>
 
       <div className='p-3'>
@@ -91,7 +96,7 @@ export const WritingCalendar = ({ posts }) => {
           <button
             onClick={prevMonth}
             className='cal-nav-btn w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors'
-            aria-label='上个月'>
+            aria-label={isEn ? 'Previous month' : '上个月'}>
             <i className='fas fa-chevron-left text-xs'></i>
           </button>
 
@@ -122,15 +127,15 @@ export const WritingCalendar = ({ posts }) => {
                 ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
                 : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400'
             }`}
-            aria-label='下个月'>
+            aria-label={isEn ? 'Next month' : '下个月'}>
             <i className='fas fa-chevron-right text-xs'></i>
           </button>
         </div>
 
         {/* 星期头 */}
         <div className='grid grid-cols-7 gap-[3px] mb-1'>
-          {['日', '一', '二', '三', '四', '五', '六'].map(d => (
-            <div key={d} className='text-center text-[10px] text-gray-400 dark:text-gray-500 h-4 leading-4'>
+          {(isEn ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['日', '一', '二', '三', '四', '五', '六']).map((d, i) => (
+            <div key={i} className='text-center text-[10px] text-gray-400 dark:text-gray-500 h-4 leading-4'>
               {d}
             </div>
           ))}
@@ -148,7 +153,7 @@ export const WritingCalendar = ({ posts }) => {
             return (
               <div
                 key={day}
-                title={`${title}${count > 0 ? ` · ${count} 篇` : ''}`}
+                title={`${title}${count > 0 ? ` · ${count} ${isEn ? (count === 1 ? 'post' : 'posts') : '篇'}` : ''}`}
                 className={`aspect-square rounded-[2px] ${getCellClass(day)}`}
               ></div>
             )
@@ -157,12 +162,12 @@ export const WritingCalendar = ({ posts }) => {
 
         {/* 图例 */}
         <div className='flex items-center justify-end gap-1 mt-3 text-[10px] text-gray-400'>
-          <span>少</span>
+          <span>{isEn ? 'Less' : '少'}</span>
           <div className='w-3 h-3 rounded-[2px] cal-cell-empty'></div>
           <div className='w-3 h-3 rounded-[2px] cal-cell-1'></div>
           <div className='w-3 h-3 rounded-[2px] cal-cell-2'></div>
           <div className='w-3 h-3 rounded-[2px] cal-cell-3'></div>
-          <span>多</span>
+          <span>{isEn ? 'More' : '多'}</span>
         </div>
       </div>
     </aside>

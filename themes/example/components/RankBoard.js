@@ -1,6 +1,7 @@
 'use client'
 
 import { siteConfig } from '@/lib/config'
+import { useGlobal } from '@/lib/global'
 import SmartLink from '@/components/SmartLink'
 import { useEffect, useRef, useState } from 'react'
 import CONFIG from '../config'
@@ -14,6 +15,8 @@ import CONFIG from '../config'
 const RANK_META = {
   views: {
     title: '阅读榜',
+    titleEn: 'Most Read',
+    emptyEn: 'No data yet — check back soon',
     icon: 'fas fa-fire',
     iconClass: 'text-orange-500',
     unit: '次',
@@ -21,6 +24,8 @@ const RANK_META = {
   },
   likes: {
     title: '点赞榜',
+    titleEn: 'Most Liked',
+    emptyEn: 'No data yet — be the first to like a post',
     icon: 'fas fa-heart',
     iconClass: 'text-pink-500',
     unit: '赞',
@@ -57,21 +62,21 @@ const RankSkeleton = () => (
   </div>
 )
 
-const RankList = ({ kind, items, loading }) => {
+const RankList = ({ kind, items, loading, isEn }) => {
   const meta = RANK_META[kind]
 
   return (
     <aside className='w-full rounded shadow overflow-hidden mb-6'>
       <h3 className='text-sm bg-gray-100 text-gray-700 dark:bg-hexo-black-gray dark:text-gray-200 py-3 px-4 dark:border-hexo-black-gray border-b'>
         <i className={`${meta.icon} mr-2 ${meta.iconClass}`} />
-        {meta.title}
+        {isEn ? meta.titleEn : meta.title}
       </h3>
 
       {loading ? (
         <RankSkeleton />
       ) : items.length === 0 ? (
         <div className='p-4 text-xs text-gray-400 dark:text-gray-500'>
-          暂无数据，{kind === 'views' ? '多来逛逛吧' : '快来抢首赞'}
+          {isEn ? meta.emptyEn : `暂无数据，${kind === 'views' ? '多来逛逛吧' : '快来抢首赞'}`}
         </div>
       ) : (
         <div className='p-3'>
@@ -101,7 +106,9 @@ const RankList = ({ kind, items, loading }) => {
   )
 }
 
-export const RankBoard = () => {
+export const RankBoard = ({ posts }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -155,13 +162,28 @@ export const RankBoard = () => {
   if (!rankEnable) return null
   if (failed && !data) return null
 
-  const views = data?.views || []
-  const likes = data?.likes || []
+  // 英文站：榜单接口返回中文标题，按 slug 映射到当前语言的文章标题/链接，映射不到的过滤掉
+  const localize = items => {
+    if (!isEn) return items
+    const bySlug = new Map(
+      (posts || []).map(post => [String(post.slug || '').split('/').pop(), post])
+    )
+    return items
+      .map(item => {
+        const key = String(item.slug || item.href || '').split('/').pop()
+        const post = bySlug.get(key)
+        return post ? { ...item, title: post.title, href: post.href } : null
+      })
+      .filter(Boolean)
+  }
+
+  const views = localize(data?.views || [])
+  const likes = localize(data?.likes || [])
 
   return (
     <div className='rank-board space-y-6'>
-      {viewEnable && <RankList kind='views' items={views} loading={loading} />}
-      {likeEnable && <RankList kind='likes' items={likes} loading={loading} />}
+      {viewEnable && <RankList kind='views' items={views} loading={loading} isEn={isEn} />}
+      {likeEnable && <RankList kind='likes' items={likes} loading={loading} isEn={isEn} />}
     </div>
   )
 }
