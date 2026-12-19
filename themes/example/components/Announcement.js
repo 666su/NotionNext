@@ -1,10 +1,13 @@
 import SmartLink from '@/components/SmartLink'
+import { useGlobal } from '@/lib/global'
 
 /**
  * 公告 - 导航栏图标按钮
  * 点击跳转到 Notion 中 type=Notice 的公告文章页面
  */
 const Announcement = ({ post }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   if (!post || Object.keys(post).length === 0) {
     return null
   }
@@ -22,8 +25,8 @@ const Announcement = ({ post }) => {
       legacyBehavior>
       <a
         className='flex items-center justify-center w-9 h-9 rounded-lg text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors'
-        title='公告'
-        aria-label='公告'>
+        title={isEn ? 'Announcement' : '公告'}
+        aria-label={isEn ? 'Announcement' : '公告'}>
         <i className='fas fa-bullhorn text-sm'></i>
       </a>
     </SmartLink>

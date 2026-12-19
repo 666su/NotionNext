@@ -35,7 +35,8 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
   // 一级菜单展开状态：按索引独立记录，可同时展开多个
   const [expandedMenus, setExpandedMenus] = useState({})
 
-  const { locale } = useGlobal()
+  const { locale, lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
 
   // 与桌面端 MenuList 共用同一份导航数据，不额外请求 Notion
   const navLinks = filterDrawerNavLinks(
@@ -69,7 +70,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
         onClick={() => (isOpen ? closeDrawer() : setIsOpen(true))}
         className='mobile-menu-btn fixed left-2 z-[60] w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100/90 dark:bg-zinc-800/90 backdrop-blur shadow-md border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors'
         style={{ top: 'var(--menu-btn-top, 0.5rem)' }}
-        aria-label='打开菜单'>
+        aria-label={isEn ? 'Open menu' : '打开菜单'}>
         <i className={`fas ${isOpen ? 'fa-times' : 'fa-bars'} text-base`}></i>
       </button>
 
@@ -105,7 +106,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
           <button
             onClick={closeDrawer}
             className='w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors shrink-0'
-            aria-label='关闭菜单'>
+            aria-label={isEn ? 'Close menu' : '关闭菜单'}>
             <i className='fas fa-times'></i>
           </button>
         </div>
@@ -119,7 +120,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
               onClick={closeDrawer}
               className='flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
               <i className='fas fa-home w-5 text-center text-gray-400'></i>
-              回到首页
+              {isEn ? 'Home' : '回到首页'}
             </a>
           </SmartLink>
 
@@ -209,7 +210,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
               <button
                 onClick={() => setSeriesSectionOpen(prev => !prev)}
                 className='w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider hover:text-gray-600 dark:hover:text-gray-300 transition-colors'>
-                <span>系列全集</span>
+                <span>{isEn ? 'All Series' : '系列全集'}</span>
                 <i className={`fas fa-chevron-down text-[10px] transition-transform duration-200 ${seriesSectionOpen ? '' : '-rotate-90'}`}></i>
               </button>
 
@@ -271,7 +272,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
                 onClick={closeDrawer}
                 className='flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
                 <i className='fas fa-user w-5 text-center text-gray-400'></i>
-                关于我
+                {isEn ? 'About Me' : '关于我'}
               </a>
             </SmartLink>
           </div>

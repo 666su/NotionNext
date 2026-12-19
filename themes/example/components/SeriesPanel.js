@@ -1,5 +1,4 @@
 import { SeriesTimeline } from './SeriesTimeline'
-import { WritingCalendar } from './WritingCalendar'
 
 /**
  * 新增文章系列展示功能
@@ -14,8 +13,6 @@ export const SeriesPanel = ({ posts }) => {
       {/* 系列时间线 */}
       <SeriesTimeline posts={posts} />
 
-      {/* 写作日历 */}
-      <WritingCalendar posts={posts} />
     </div>
   )
 }

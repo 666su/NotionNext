@@ -1,6 +1,7 @@
 'use client'
 
 import { siteConfig } from '@/lib/config'
+import { useGlobal } from '@/lib/global'
 import { useEffect, useState } from 'react'
 import CONFIG from '../config'
 import {
@@ -19,6 +20,8 @@ import {
  *  - block：文章底部使用的大号按钮
  */
 export const LikeButton = ({ post, variant = 'inline' }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const postId = post?.id
   const likeEnable = siteConfig('RANK_LIKE_ENABLE', true, CONFIG)
   const enabled = !!likeEnable && !!postId
@@ -70,7 +73,7 @@ export const LikeButton = ({ post, variant = 'inline' }) => {
       // 失败回滚
       setLiked(prevLiked)
       setLikes(prevLikes)
-      setTip('操作失败')
+      setTip(isEn ? 'Failed' : '操作失败')
     } else {
       writeLocalLiked(postId, !!result.liked)
     }
@@ -90,7 +93,7 @@ export const LikeButton = ({ post, variant = 'inline' }) => {
           }}
           disabled={pending}
           aria-pressed={liked}
-          aria-label={liked ? '取消点赞' : '点赞'}
+          aria-label={liked ? (isEn ? 'Unlike' : '取消点赞') : (isEn ? 'Like' : '点赞')}
           className={`flex items-center gap-2 px-6 py-3 rounded-full border transition-all duration-200 ${
             liked
               ? 'bg-pink-500 border-pink-500 text-white shadow-lg shadow-pink-500/30'
@@ -99,7 +102,7 @@ export const LikeButton = ({ post, variant = 'inline' }) => {
         >
           <i className={`${liked ? 'fas' : 'far'} fa-heart text-lg`} />
           <span className='text-sm font-medium'>
-            {liked ? '已点赞' : '点个赞'}
+            {liked ? (isEn ? 'Liked' : '已点赞') : (isEn ? 'Like' : '点个赞')}
           </span>
           <span className='text-sm tabular-nums'>{countText}</span>
         </button>
@@ -116,8 +119,8 @@ export const LikeButton = ({ post, variant = 'inline' }) => {
       }}
       disabled={pending}
       aria-pressed={liked}
-      aria-label={liked ? '取消点赞' : '点赞'}
-      title={liked ? '取消点赞' : '点赞'}
+      aria-label={liked ? (isEn ? 'Unlike' : '取消点赞') : (isEn ? 'Like' : '点赞')}
+      title={liked ? (isEn ? 'Unlike' : '取消点赞') : (isEn ? 'Like' : '点赞')}
       className={`mx-2 inline-flex items-center transition-colors ${
         liked ? 'text-pink-500' : 'text-gray-400 hover:text-pink-500'
       } ${pending ? 'opacity-70 cursor-wait' : 'cursor-pointer'}`}

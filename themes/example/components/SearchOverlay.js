@@ -2,6 +2,7 @@
 
 import SmartLink from '@/components/SmartLink'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useGlobal } from '@/lib/global'
 
 const normalize = value =>
   value === undefined || value === null ? '' : String(value).toLowerCase()
@@ -31,6 +32,8 @@ const matchPost = (post, keyword) => {
  * 数据直接来自页面已加载的文章列表，不额外请求接口。
  */
 export const SearchOverlay = ({ open, onClose, posts }) => {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const [keyword, setKeyword] = useState('')
   const inputRef = useRef(null)
 
@@ -89,7 +92,7 @@ export const SearchOverlay = ({ open, onClose, posts }) => {
       <div
         role='dialog'
         aria-modal='true'
-        aria-label='搜索文章'
+        aria-label={isEn ? 'Search posts' : '搜索文章'}
         className='relative mx-auto mt-16 md:mt-24 w-[92vw] max-w-2xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-zinc-700 dark:bg-zinc-900'>
         <div className='flex items-center gap-3 border-b border-gray-100 px-4 py-3 dark:border-zinc-800'>
           <i className='fas fa-search text-sm text-gray-400' />
@@ -99,15 +102,15 @@ export const SearchOverlay = ({ open, onClose, posts }) => {
             value={keyword}
             onChange={e => setKeyword(e.target.value)}
             onKeyDown={goFirst}
-            placeholder='搜索文章（标题 / 摘要 / 标签 / 分类）'
-            aria-label='搜索文章'
+            placeholder={isEn ? 'Search posts (title / summary / tags)' : '搜索文章（标题 / 摘要 / 标签 / 分类）'}
+            aria-label={isEn ? 'Search posts' : '搜索文章'}
             className='w-full bg-transparent text-sm text-gray-700 outline-none placeholder-gray-400 dark:text-gray-200'
           />
           <button
             type='button'
             onClick={onClose}
             className='shrink-0 rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-400 hover:text-gray-600 dark:border-zinc-700 dark:hover:text-gray-200'
-            aria-label='关闭搜索'>
+            aria-label={isEn ? 'Close search' : '关闭搜索'}>
             ESC
           </button>
         </div>
@@ -115,12 +118,12 @@ export const SearchOverlay = ({ open, onClose, posts }) => {
         <div className='max-h-[60vh] overflow-y-auto p-2'>
           {!normalizedKeyword && (
             <div className='px-3 pb-2 pt-1 text-xs text-gray-400'>
-              最近文章
+              {isEn ? 'Recent Posts' : '最近文章'}
             </div>
           )}
           {results.length === 0 && (
             <div className='px-3 py-8 text-center text-sm text-gray-400'>
-              没有匹配的文章，换个关键词试试
+              {isEn ? 'No matching posts. Try another keyword.' : '没有匹配的文章，换个关键词试试'}
             </div>
           )}
           {results.map(post => (
