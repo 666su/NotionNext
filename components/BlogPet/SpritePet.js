@@ -21,6 +21,7 @@ function resolveSequence({ animate, mood, walking, searching, dialogOpen, action
   if (searching) return { key: 'thinking', frames: SPRITE.sequences.thinking, fps: SPRITE.fps.thinking }
   if (mood === 'sleepy') return { key: 'sleepy', frames: SPRITE.sequences.sleepy, fps: SPRITE.fps.sleepy }
   if (mood === 'happy') return { key: 'happy', frames: SPRITE.sequences.happy, fps: SPRITE.fps.happy }
+  if (mood === 'working') return { key: 'working', frames: SPRITE.sequences.working, fps: SPRITE.fps.working }
   return { key: 'idle', frames: SPRITE.sequences.idle, fps: SPRITE.fps.idle }
 }
 

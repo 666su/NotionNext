@@ -213,6 +213,18 @@ export function BlogPet() {
     [wake, flashHappy]
   )
 
+  // 待机时轮换干活/待机，像看板娘一样有事做
+  useEffect(() => {
+    if (!mounted || !settings?.animation || reducedMotion) return undefined
+    const timer = setInterval(() => {
+      if (dialogOpen || menu.open || action) return
+      setMood(prev =>
+        prev === 'idle' ? 'working' : prev === 'working' ? 'idle' : prev
+      )
+    }, 12000)
+    return () => clearInterval(timer)
+  }, [mounted, settings, reducedMotion, dialogOpen, menu.open, action])
+
   // 长时间无人互动 -> 打瞌睡
   useEffect(() => {
     if (!mounted || !settings || !settings.animation || reducedMotion) return undefined

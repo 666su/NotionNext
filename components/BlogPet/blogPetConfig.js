@@ -21,33 +21,35 @@ export const PET_CONFIG = {
   asset: '/blog-pet/catboy-idle.png',
   assetAlt: '戴墨镜、红项圈金铃铛的白猫桌宠',
 
-  // 动作帧精灵图（由 scripts/blog-pet/generate_sprites.py 生成）
-  // 帧序：0 idle_a / 1 idle_b / 2 happy / 3 thinking / 4 sleepy
-  //       5 walk_a / 6 walk_b / 7 talk_a / 8 talk_b
-  //       9 look_a / 10 look_b（仰望看烟花） / 11 eat_a / 12 eat_b（吃东西）
+  // 动作帧精灵图（AI 按博客小猫形象生成的 20 帧，文件 public/blog-pet/sprites/cat-sprites.webp）
+  // 帧序：0 idle / 1-2 typing 敲键盘 / 3 thinking / 4 wave 挥爪 / 5 happy
+  //       6 sleepy 打哈欠 / 7 stretch 伸懒腰 / 8 surprised / 9 fish 抱鱼
+  //       10-11 tilt 歪头好奇 / 12-15 walk 走动 / 16-19 eat 吃小鱼干
   sprite: {
-    src: '/blog-pet/sprites/catboy-sprites.webp',
+    src: '/blog-pet/sprites/cat-sprites.webp',
     cellSize: 320,
-    frameCount: 13,
+    frameCount: 20,
     sequences: {
-      idle: [0, 1],
-      happy: [2],
+      idle: [0, 10, 0, 11],
+      working: [1, 2],
+      happy: [5, 4],
       thinking: [3, 0],
-      talking: [7, 8],
-      sleepy: [4],
-      walking: [5, 6],
-      look: [9, 10],
-      eating: [11, 12]
+      talking: [4, 0],
+      sleepy: [6, 7],
+      walking: [12, 13, 14, 15],
+      look: [8, 10],
+      eating: [16, 17, 18, 19]
     },
     fps: {
-      idle: 2,
-      happy: 1,
-      thinking: 3,
-      talking: 7,
-      sleepy: 1,
-      walking: 7,
-      look: 1.5,
-      eating: 6
+      idle: 0.8,
+      working: 6,
+      happy: 3,
+      thinking: 2,
+      talking: 3,
+      sleepy: 0.7,
+      walking: 8,
+      look: 2,
+      eating: 2.5
     }
   },
 
