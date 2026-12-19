@@ -60,6 +60,13 @@
   display: block;
   width: 100%;
   height: 100%;
+  transition: transform 0.35s ease;
+}
+
+/* 朝向页面中间：精灵图默认朝右（尾巴在左、头在右），
+   小猫在右半屏时水平翻转朝左，所有动作一致 */
+.blog-pet-pet.is-facing-left .blog-pet-figure {
+  transform: scaleX(-1);
 }
 
 /* Live2D 画布：交给 SDK 渲染，交互事件仍由外层按钮处理 */

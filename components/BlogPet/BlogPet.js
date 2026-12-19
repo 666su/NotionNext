@@ -60,6 +60,7 @@ export function BlogPet() {
   const [postsError, setPostsError] = useState(false)
   const [mood, setMood] = useState('idle') // idle | happy | sleepy
   const [walking, setWalking] = useState(false)
+  const [facingLeft, setFacingLeft] = useState(false) // 朝向：默认精灵图朝右，右半屏翻转朝左（朝页面中间）
   const [live2dStatus, setLive2dStatus] = useState('unavailable') // unavailable | ready
   const [live2dActive, setLive2dActive] = useState(false)
   const [action, setAction] = useState(null) // null | fireworks | eating | sunglasses
@@ -313,8 +314,9 @@ export function BlogPet() {
         const size = getPetSize(vp.width, PET_CONFIG.size)
         const base = positionRef.current ||
           defaultPosition(size, vp, PET_CONFIG.offset, PET_CONFIG.edge)
-        // 位移至少 70px，保证肉眼可见；方向随机，贴边时往内走
-        let dx = randomInt(70, PET_CONFIG.wander.range) * (Math.random() < 0.5 ? -1 : 1)
+        // 位移至少 70px，保证肉眼可见；朝页面中间走，走动方向与朝向一致
+        const toCenter = base.x + size / 2 < vp.width / 2 ? 1 : -1
+        let dx = randomInt(70, PET_CONFIG.wander.range) * toCenter
         if (base.x + dx < PET_CONFIG.edge) dx = Math.abs(dx)
         if (base.x + dx > vp.width - size - PET_CONFIG.edge) dx = -Math.abs(dx)
         const target = clampPosition(
@@ -324,6 +326,7 @@ export function BlogPet() {
         )
         positionRef.current = target
         setMood(prev => (prev === 'sleepy' ? 'idle' : prev))
+        setFacingLeft(dx < 0)
         setWalking(true)
         setPosition(target)
         // 静默保存位置，不触发 settings 变更打断定时器
@@ -340,6 +343,13 @@ export function BlogPet() {
     wanderTimerRef.current = timer
     return () => { cancelled = true; clearTimeout(timer) }
   }, [mounted, settings?.animation, settings?.paused, reducedMotion])
+
+  // 朝向页面中间：不在走动时，左半屏朝右、右半屏朝左（翻转精灵图）；
+  // 所有动作（待机/干活/吃鱼/擦墨镜）共用同一朝向。走动中朝向由行进方向决定
+  useEffect(() => {
+    if (walking || !mounted) return
+    setFacingLeft(petPos.x + petSize / 2 > viewport.width / 2)
+  }, [walking, mounted, petPos.x, petSize, viewport.width])
 
   // 组件卸载时清理所有动画定时器
   useEffect(
@@ -935,7 +945,7 @@ export function BlogPet() {
             mood === 'happy' ? 'is-happy' : ''
           } ${mood === 'sleepy' ? 'is-sleepy' : ''} ${
             walking ? 'is-walking' : ''
-          }`}
+          } ${facingLeft ? 'is-facing-left' : ''}`}
           style={{ left: petPos.x, top: petPos.y, width: petSize, height: petSize }}
           aria-label={isEn ? `${petName}, tap to open the blog assistant` : `${PET_CONFIG.name}，点击打开博客助手`}
           onPointerDown={handlePointerDown}
