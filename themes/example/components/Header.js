@@ -142,7 +142,7 @@ export const Header = props => {
               >
                 <div className='flex items-center gap-2 whitespace-nowrap'>
                   <i className='fas fa-search' />
-                  <span>Search</span>
+                  <span>{isEn ? 'Search' : '搜索'}</span>
                 </div>
                 <kbd
                   className='
