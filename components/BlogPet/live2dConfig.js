@@ -13,11 +13,23 @@ export const LIVE2D_CONFIG = {
   // 默认关闭：模型与运行时不再随仓库分发，需要时放好文件并设为 true
   enabled: process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D === 'true',
 
-  // Cubism 4 模型入口；NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL=tororo 可切回白猫
+  // Cubism 4 模型入口，按 NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL 切换：
+  //   hijiki（默认黑猫）/ tororo（白猫）/ whale（鲸鱼娘，接入位预留）
+  // 鲸鱼娘模型为 CC BY-NC-SA 非商业+署名（上善无形/ZipZipPipe/氵六青），
+  // 未经站长确认授权与署名方式前不要放入模型文件、不要开启。
+  // 确认后：模型放 public/live2d/whale/，设 MODEL=whale 且 LIVE2D=true，
+  // 并在页脚或桌宠菜单保留署名。
+  model: process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL || 'hijiki',
   modelUrl:
-    process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL === 'tororo'
-      ? '/live2d/tororo/tororo.model3.json'
-      : '/live2d/hijiki/hijiki.model3.json',
+    process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL === 'whale'
+      ? '/live2d/whale/whale.model3.json'
+      : process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL === 'tororo'
+        ? '/live2d/tororo/tororo.model3.json'
+        : '/live2d/hijiki/hijiki.model3.json',
+  attribution:
+    process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL === 'whale'
+      ? 'Live2D model: DS鲸鱼娘 by 上善无形 / ZipZipPipe / 氵六青 (CC BY-NC-SA)'
+      : 'Live2D model: Hijiki/Tororo © Live2D Inc. (Free Material License)',
 
   // 自托管运行时（优先，避免外网依赖）
   vendor: {
@@ -43,8 +55,28 @@ export const LIVE2D_CONFIG = {
   // 模型里不需要显示的部件（只隐藏背景；SKETCH 是线稿，不能隐藏）
   hiddenParts: ['PARTS_01_BACKGROUND'],
 
-  // Hijiki / Tororo 使用 PARAM_* 大写命名；换成别的模型时改这里
-  parameters: {
+  // Hijiki / Tororo 使用 PARAM_* 大写命名；鲸鱼娘等 Cubism4 模型多为 Param* 命名
+  parameters:
+    process.env.NEXT_PUBLIC_BLOG_PET_LIVE2D_MODEL === 'whale'
+      ? {
+          angleX: 'ParamAngleX',
+          angleY: 'ParamAngleY',
+          angleZ: 'ParamAngleZ',
+          bodyAngleZ: 'ParamBodyAngleX',
+          eyeL: 'ParamEyeLOpen',
+          eyeR: 'ParamEyeROpen',
+          eyeBallX: 'ParamEyeBallX',
+          eyeBallY: 'ParamEyeBallY',
+          mouthOpen: 'ParamMouthOpenY',
+          mouthForm: 'ParamMouthForm',
+          breath: 'ParamBreath',
+          earL: '',
+          earR: '',
+          tail: '',
+          bell: '',
+          glassesUp: ''
+        }
+      : {
     angleX: 'PARAM_ANGLE_X',
     angleY: 'PARAM_ANGLE_Y',
     angleZ: 'PARAM_ANGLE_Z',
@@ -60,8 +92,8 @@ export const LIVE2D_CONFIG = {
     earR: 'PARAM_EAR_R',
     tail: 'PARAM_TAIL',
     bell: '',
-    glassesUp: ''
-  },
+          glassesUp: ''
+        },
 
   // 动作组名（Hijiki / Tororo 共用：Idle / Tap / FlickUp / FlickDown / Flick）
   motions: {

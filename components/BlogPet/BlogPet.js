@@ -151,7 +151,9 @@ export function BlogPet() {
 
   // ---------- Live2D：模型存在则启用，否则保持静态立绘 ----------
   useEffect(() => {
+    // 移动端不加载 Live2D（体积与性能），保持轻量精灵图桌宠
     if (!mounted || !LIVE2D_CONFIG.enabled) return undefined
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return undefined
     let cancelled = false
     const probe = async () => {
       try {

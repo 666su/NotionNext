@@ -25,6 +25,7 @@ import NoticeTimeline from './components/NoticeTimeline'
 import { SeriesPanel } from './components/SeriesPanel'
 import { RankBoard } from './components/RankBoard'
 import { ArticleInteraction } from './components/ArticleInteraction'
+import { FriendLinks } from './components/FriendLinks'
 import CONFIG from './config'
 import { Style } from './style'
 
@@ -222,10 +223,15 @@ const LayoutSlug = props => {
   // 新增公告时间线功能：公告页只展示时间线内容
   const isNotice = post?.type === 'Notice'
 
+  // 友链页：代码侧结构化渲染（分组卡片+申请格式+本站信息），替代 Notion 模板示例内容
+  const isLinks = post?.slug === 'links'
+
   return (
     <>
       {lock ? (
         <PostLock validPassword={validPassword} />
+      ) : isLinks ? (
+        <FriendLinks />
       ) : isNotice ? (
         // 公告页：不显示分类/标签/分享/评论，并预留底部空间避免页脚上浮
         <div className='min-h-[60vh]'>
