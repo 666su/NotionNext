@@ -53,11 +53,8 @@ const ExternalPlugin = props => {
     NOTION_CONFIG
   )
   const RIBBON = siteConfig('RIBBON', null, NOTION_CONFIG)
-  const CUSTOM_RIGHT_CLICK_CONTEXT_MENU = siteConfig(
-    'CUSTOM_RIGHT_CLICK_CONTEXT_MENU',
-    null,
-    NOTION_CONFIG
-  )
+  // 自定义右键浮动菜单已停用：与小猫桌宠功能重复，代码侧强制关闭，不受 Notion 配置影响
+  const CUSTOM_RIGHT_CLICK_CONTEXT_MENU = false
   const CAN_COPY = siteConfig('CAN_COPY', null, NOTION_CONFIG)
   const canCopy = getPageCanCopy(CAN_COPY, props?.post)
   const WEB_WHIZ_ENABLED = siteConfig('WEB_WHIZ_ENABLED', null, NOTION_CONFIG)
