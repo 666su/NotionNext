@@ -32,12 +32,14 @@ export function SpritePet({ animate, mood, walking, searching, dialogOpen, actio
   )
   const [step, setStep] = useState(0)
   const preloaded = useRef(false)
+  const [srcOk, setSrcOk] = useState(true)
 
   // 预加载精灵图，避免首帧空白
   useEffect(() => {
     if (preloaded.current || typeof window === 'undefined') return
     preloaded.current = true
     const image = new window.Image()
+    image.onerror = () => setSrcOk(false)
     image.src = SPRITE.src
   }, [])
 
@@ -63,7 +65,7 @@ export function SpritePet({ animate, mood, walking, searching, dialogOpen, actio
       data-frame={frameIndex}
       data-sequence={sequence.key}
       style={{
-        backgroundImage: `url(${SPRITE.src})`,
+        backgroundImage: `url(${srcOk ? SPRITE.src : '/blog-pet/sprites/catboy-sprites.webp'})`,
         backgroundSize: `${total * 100}% 100%`,
         backgroundPosition: `${position}% 0`
       }}
