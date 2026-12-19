@@ -8,6 +8,7 @@
  */
 
 export default function MessageTrigger({ className = '' }) {
+  const isEn = typeof window !== 'undefined' && (window.location.pathname === '/en' || window.location.pathname.startsWith('/en/'))
   function open() {
     try {
       window.dispatchEvent(new CustomEvent('jbm:open'))
@@ -20,8 +21,8 @@ export default function MessageTrigger({ className = '' }) {
     <button
       type='button'
       onClick={open}
-      aria-label='打开私信'
-      title='给 Jason 发私信'
+      aria-label={isEn ? 'Open messages' : '打开私信'}
+      title={isEn ? 'Message Jason' : '给 Jason 发私信'}
       className={`flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-zinc-800 dark:hover:text-gray-100 ${className}`}>
       <i className='fas fa-paper-plane text-sm' aria-hidden='true'></i>
     </button>

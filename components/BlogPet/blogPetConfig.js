@@ -52,7 +52,7 @@ export const PET_CONFIG = {
   },
 
   // 显示尺寸（px）：移动端自动缩小，避免遮挡内容
-  size: { desktop: 144, mobile: 88 },
+  size: { desktop: 112, mobile: 76 },
   // 默认位置：距视口右侧 / 底部
   offset: { right: 20, bottom: 20 },
   // 桌宠与视口边缘的最小间距
@@ -95,6 +95,16 @@ export const PET_CONFIG = {
   },
 
   // 欢迎语
+  welcomeEn: [
+    'Hi! What are you looking for today?',
+    'Try Cloudflare, soft router, or DeepSeek Harness posts.',
+    'Give me a keyword and I will dig through the blog.'
+  ],
+  fallbackTipsEn: [
+    'Good day to read something new!',
+    'Plenty of tinkering notes here — take a look?',
+    'Tap me and I can help find posts.'
+  ],
   welcome: [
     '你好呀，今天想看看什么内容？',
     '想找 Cloudflare、软路由，还是 DeepSeek Harness 相关的文章？',

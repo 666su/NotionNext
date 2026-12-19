@@ -41,6 +41,8 @@ import { LIVE2D_CONFIG } from './live2dConfig'
 
 export function BlogPet() {
   const router = useRouter()
+  const isEn = router.locale === 'en'
+  const petName = isEn ? "Jason's Cat" : PET_CONFIG.name
 
   const [mounted, setMounted] = useState(false)
   const [settings, setSettings] = useState(null)
@@ -395,7 +397,7 @@ export function BlogPet() {
         {
           id: messageIdRef.current,
           role: 'pet',
-          text: pickRandom(PET_CONFIG.welcome) || '想找点什么？'
+          text: pickRandom(isEn ? PET_CONFIG.welcomeEn : PET_CONFIG.welcome) || (isEn ? 'What are you looking for?' : '想找点什么？')
         }
       ])
     }
@@ -415,7 +417,7 @@ export function BlogPet() {
       const list = await ensurePosts()
       if (list.length === 0) {
         setSearching(false)
-        pushMessage('pet', '文章索引暂时取不到，稍后再试，或直接浏览博客吧。')
+        pushMessage('pet', isEn ? 'Post index unavailable. Try again later, or browse the blog.' : '文章索引暂时取不到，稍后再试，或直接浏览博客吧。')
         return
       }
       const currentIndex = buildIndex(list)
@@ -425,8 +427,8 @@ export function BlogPet() {
       pushMessage(
         'pet',
         found.length > 0
-          ? `找到 ${found.length} 篇相关文章，点标题就能打开：`
-          : '没有找到相关文章，换个关键词试试？也可以点下面的「最新」看看。'
+          ? (isEn ? `Found ${found.length} related post(s). Tap a title to open:` : `找到 ${found.length} 篇相关文章，点标题就能打开：`)
+          : (isEn ? 'No matching posts. Try another keyword, or tap Latest below.' : '没有找到相关文章，换个关键词试试？也可以点下面的「最新」看看。')
       )
     },
     [ensurePosts, pushMessage]
@@ -439,7 +441,7 @@ export function BlogPet() {
       const list = await ensurePosts()
       if (list.length === 0) {
         setSearching(false)
-        pushMessage('pet', '文章索引暂时取不到，稍后再试试。')
+        pushMessage('pet', isEn ? 'Post index unavailable. Try again later.' : '文章索引暂时取不到，稍后再试试。')
         return
       }
       const currentIndex = buildIndex(list)
@@ -447,11 +449,11 @@ export function BlogPet() {
       if (action === 'latest') {
         const found = latestPosts(currentIndex, PET_CONFIG.search.limit)
         setResults(found)
-        pushMessage('pet', '这是最近更新的文章：')
+        pushMessage('pet', isEn ? 'Here are the latest posts:' : '这是最近更新的文章：')
       } else if (action === 'random') {
         const found = randomPosts(currentIndex, 3)
         setResults(found)
-        pushMessage('pet', '随便挑了几篇，看看有没有感兴趣的：')
+        pushMessage('pet', isEn ? 'Picked a few at random — anything catch your eye?' : '随便挑了几篇，看看有没有感兴趣的：')
       } else if (action === 'hot') {
         let found = []
         try {
@@ -466,9 +468,9 @@ export function BlogPet() {
         }
         if (found.length === 0) {
           found = latestPosts(currentIndex, 3)
-          pushMessage('pet', '暂时取不到阅读榜，先看看最新文章：')
+          pushMessage('pet', isEn ? 'Reading rank unavailable — here are the latest posts:' : '暂时取不到阅读榜，先看看最新文章：')
         } else {
-          pushMessage('pet', '这些是大家读得最多的文章：')
+          pushMessage('pet', isEn ? 'These are the most-read posts:' : '这些是大家读得最多的文章：')
         }
         setResults(found)
       }
@@ -481,13 +483,13 @@ export function BlogPet() {
   const makeBubble = useCallback(list => {
     const currentIndex = buildIndex(list)
     if (currentIndex.length === 0) {
-      return { text: pickRandom(PET_CONFIG.fallbackTips), post: null }
+      return { text: pickRandom(isEn ? PET_CONFIG.fallbackTipsEn : PET_CONFIG.fallbackTips), post: null }
     }
     const fresh = currentIndex.filter(
       post => !historyRef.current.includes(post.id)
     )
     const picked = pickRandom(fresh.length > 0 ? fresh : currentIndex)
-    if (!picked) return { text: pickRandom(PET_CONFIG.fallbackTips), post: null }
+    if (!picked) return { text: pickRandom(isEn ? PET_CONFIG.fallbackTipsEn : PET_CONFIG.fallbackTips), post: null }
     historyRef.current = [...historyRef.current, picked.id].slice(
       -PET_CONFIG.bubble.maxHistory
     )
@@ -828,7 +830,7 @@ export function BlogPet() {
       case 'about':
         setMenu(prev => ({ ...prev, open: false }))
         setDialogOpen(true)
-        pushMessage('pet', `${PET_CONFIG.name}：戴墨镜的博客小助手，能帮你翻找站内文章。`)
+        pushMessage('pet', isEn ? `${petName}: a sunglasses-wearing blog assistant that helps you find posts.` : `${PET_CONFIG.name}：戴墨镜的博客小助手，能帮你翻找站内文章。`)
         break
       case 'hide':
         setMenu(prev => ({ ...prev, open: false }))
@@ -869,7 +871,7 @@ export function BlogPet() {
             walking ? 'is-walking' : ''
           }`}
           style={{ left: petPos.x, top: petPos.y, width: petSize, height: petSize }}
-          aria-label={`${PET_CONFIG.name}，点击打开博客助手`}
+          aria-label={isEn ? `${petName}, tap to open the blog assistant` : `${PET_CONFIG.name}，点击打开博客助手`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -921,9 +923,9 @@ export function BlogPet() {
           type='button'
           className='blog-pet-restore'
           onClick={() => updateSettings({ visible: true })}
-          aria-label='显示桌宠'
+          aria-label={isEn ? 'Show pet' : '显示桌宠'}
         >
-          显示桌宠
+          {isEn ? 'Show Pet' : '显示桌宠'}
         </button>
       )}
 

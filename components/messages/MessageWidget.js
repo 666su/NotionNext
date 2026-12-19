@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/router'
 import MessageThread from './MessageThread'
 import { copyText, errorText, postJson } from './api'
 
@@ -40,6 +41,8 @@ function readLastConv() {
 }
 
 export default function MessageWidget() {
+  const router = useRouter()
+  const isEn = router.locale === 'en'
   const [open, setOpen] = useState(false)
   const [view, setView] = useState('form') // form | success | thread
   const [form, setForm] = useState({ name: '', email: '', content: '' })
@@ -160,7 +163,7 @@ export default function MessageWidget() {
       {!open && (
         <button
           type='button'
-          aria-label='打开私信窗口'
+          aria-label={isEn ? 'Open message window' : '打开私信窗口'}
           aria-expanded={false}
           onClick={() => setOpen(true)}
           className='fixed right-4 bottom-[116px] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-lg transition-colors hover:bg-gray-50 md:hidden dark:border-gray-700 dark:bg-[#0f1115] dark:text-gray-200 dark:hover:bg-gray-800'>
@@ -174,25 +177,25 @@ export default function MessageWidget() {
         <>
           <button
             type='button'
-            aria-label='关闭私信窗口'
+            aria-label={isEn ? 'Close message window' : '关闭私信窗口'}
             onClick={() => setOpen(false)}
             className='fixed inset-0 z-[60] bg-black/20 backdrop-blur-[1px] md:bg-transparent md:backdrop-blur-0'
           />
           <section
             role='dialog'
             aria-modal='true'
-            aria-label='私信'
+            aria-label={isEn ? 'Message' : '私信'}
             className='fixed inset-x-0 bottom-0 z-[70] flex h-[82vh] flex-col rounded-t-xl border border-gray-200 bg-white shadow-2xl md:inset-x-auto md:right-4 md:bottom-4 md:h-[560px] md:w-[380px] md:rounded-xl dark:border-gray-700 dark:bg-[#0f1115]'
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
             <header className='flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-800'>
               <div className='min-w-0'>
-                <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>给 Jason 发私信</p>
-                <p className='text-[11px] text-gray-400 dark:text-gray-500'>无需注册 · 邮箱选填</p>
+                <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>{isEn ? 'Message Jason' : '给 Jason 发私信'}</p>
+                <p className='text-[11px] text-gray-400 dark:text-gray-500'>{isEn ? 'No sign-up · email optional' : '无需注册 · 邮箱选填'}</p>
               </div>
               <button
                 type='button'
                 onClick={() => setOpen(false)}
-                aria-label='关闭'
+                aria-label={isEn ? 'Close' : '关闭'}
                 className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200'>
                 <svg viewBox='0 0 24 24' className='h-4 w-4' fill='none' stroke='currentColor' strokeWidth='2'>
                   <path d='M6 6l12 12M18 6L6 18' strokeLinecap='round' />
@@ -215,7 +218,7 @@ export default function MessageWidget() {
                   )}
 
                   <label className='mb-1 block text-[11px] text-gray-500 dark:text-gray-400' htmlFor='jbm-name'>
-                    昵称（必填）
+                    {isEn ? 'Name (required)' : '昵称（必填）'}
                   </label>
                   <input
                     id='jbm-name'
@@ -226,7 +229,7 @@ export default function MessageWidget() {
                   />
 
                   <label className='mb-1 block text-[11px] text-gray-500 dark:text-gray-400' htmlFor='jbm-email'>
-                    邮箱（选填）
+                    {isEn ? 'Email (optional)' : '邮箱（选填）'}
                   </label>
                   <input
                     id='jbm-email'
@@ -234,7 +237,7 @@ export default function MessageWidget() {
                     value={form.email}
                     onChange={event => setForm(prev => ({ ...prev, email: event.target.value }))}
                     maxLength={254}
-                    placeholder='仅用于以后联系，不会公开'
+                    placeholder={isEn ? 'Only for replies, never public' : '仅用于以后联系，不会公开'}
                     className='mb-2 w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-gray-900 dark:border-gray-700 dark:bg-[#0b0d10] dark:text-gray-100'
                   />
 
@@ -250,7 +253,7 @@ export default function MessageWidget() {
                   />
 
                   <label className='mb-1 block text-[11px] text-gray-500 dark:text-gray-400' htmlFor='jbm-content'>
-                    消息内容
+                    {isEn ? 'Message' : '消息内容'}
                   </label>
                   <textarea
                     id='jbm-content'
@@ -270,7 +273,7 @@ export default function MessageWidget() {
                       onClick={() => void handleSubmit()}
                       disabled={sending}
                       className='rounded-md bg-gray-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900'>
-                      {sending ? '发送中…' : '发送私信'}
+                      {sending ? (isEn ? 'Sending…' : '发送中…') : (isEn ? 'Send Message' : '发送私信')}
                     </button>
                   </div>
 
@@ -283,7 +286,7 @@ export default function MessageWidget() {
                         setView('thread')
                       }}
                       className='mt-2 text-[11px] text-gray-400 underline hover:text-gray-600 dark:hover:text-gray-300'>
-                      继续上次的对话
+                      {isEn ? 'Continue last conversation' : '继续上次的对话'}
                     </button>
                   )}
                 </div>
@@ -291,7 +294,7 @@ export default function MessageWidget() {
 
               {view === 'success' && (
                 <div className='flex min-h-0 flex-1 flex-col'>
-                  <p className='text-sm font-semibold text-green-700 dark:text-green-400'>私信已发送</p>
+                  <p className='text-sm font-semibold text-green-700 dark:text-green-400'>{isEn ? 'Message Sent' : '私信已发送'}</p>
                   <p className='mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-300'>
                     你的专属私密会话已创建。<strong>这个链接就是凭证</strong>，请保存好；不要公开分享，
                     丢失后无法找回。
@@ -306,13 +309,13 @@ export default function MessageWidget() {
                       type='button'
                       onClick={() => void handleCopy()}
                       className='rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900'>
-                      {copied ? '已复制' : '复制私密链接'}
+                      {copied ? (isEn ? 'Copied' : '已复制') : (isEn ? 'Copy Private Link' : '复制私密链接')}
                     </button>
                     <button
                       type='button'
                       onClick={openThread}
                       className='rounded-md border border-gray-300 px-2.5 py-1.5 text-xs hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800'>
-                      在窗口里继续对话
+                      {isEn ? 'Continue in this window' : '在窗口里继续对话'}
                     </button>
                   </div>
 

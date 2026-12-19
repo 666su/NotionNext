@@ -5,6 +5,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PET_CONFIG } from './blogPetConfig'
+import { useGlobal } from '@/lib/global'
 import { clamp, getViewport, truncate } from './blogPetUtils'
 
 export function BlogPetDialog({
@@ -20,6 +21,8 @@ export function BlogPetDialog({
   onQuickAction,
   onOpenArticle
 }) {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const [query, setQuery] = useState('')
@@ -80,18 +83,18 @@ export function BlogPetDialog({
       className='blog-pet-dialog'
       style={style}
       role='dialog'
-      aria-label='博客助手对话'
+      aria-label={isEn ? 'Blog assistant chat' : '博客助手对话'}
     >
       <header className='blog-pet-dialog-header'>
         <div className='blog-pet-dialog-title'>
           <strong>{PET_CONFIG.name}</strong>
-          <span>博客小助手</span>
+          <span>{isEn ? 'Blog Assistant' : '博客小助手'}</span>
         </div>
         <button
           type='button'
           className='blog-pet-dialog-close'
           onClick={onClose}
-          aria-label='关闭对话'
+          aria-label={isEn ? 'Close chat' : '关闭对话'}
         >
           ×
         </button>
@@ -108,13 +111,13 @@ export function BlogPetDialog({
             </p>
           ))}
           {searching && (
-            <p className='blog-pet-message is-pet'>正在翻找文章…</p>
+            <p className='blog-pet-message is-pet'>{isEn ? 'Searching posts…' : '正在翻找文章…'}</p>
           )}
         </div>
 
         {error && (
           <p className='blog-pet-hint is-error'>
-            文章索引暂时不可用，稍后再试试，或直接点「最新」。
+            {isEn ? 'Post index unavailable. Try again later, or tap Latest.' : '文章索引暂时不可用，稍后再试试，或直接点「最新」。'}
           </p>
         )}
 
@@ -175,8 +178,8 @@ export function BlogPetDialog({
           type='text'
           value={query}
           onChange={event => setQuery(event.target.value)}
-          placeholder='输入关键词，如 Cloudflare、部署、DeepSeek'
-          aria-label='搜索博客文章'
+          placeholder={isEn ? 'Keyword, e.g. Cloudflare, deploy, DeepSeek' : '输入关键词，如 Cloudflare、部署、DeepSeek'}
+          aria-label={isEn ? 'Search blog posts' : '搜索博客文章'}
           maxLength={60}
         />
         <button type='submit' disabled={!query.trim() || searching}>

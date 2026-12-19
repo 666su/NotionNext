@@ -6,11 +6,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getViewport } from './blogPetUtils'
+import { useGlobal } from '@/lib/global'
 
 const FREQUENCY_LABELS = [
-  { key: 'off', label: '关闭' },
-  { key: 'low', label: '低频' },
-  { key: 'standard', label: '标准' }
+  { key: 'off', label: '关闭', labelEn: 'Off' },
+  { key: 'low', label: '低频', labelEn: 'Low' },
+  { key: 'standard', label: '标准', labelEn: 'Normal' }
 ]
 
 export function BlogPetContextMenu({
@@ -20,6 +21,8 @@ export function BlogPetContextMenu({
   onAction,
   onClose
 }) {
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const menuRef = useRef(null)
   const [pos, setPos] = useState({ left: menu.x, top: menu.y })
 
@@ -55,7 +58,7 @@ export function BlogPetContextMenu({
       onClick={() => onAction(key, !value)}
     >
       <span>{label}</span>
-      <span className='blog-pet-menu-state'>{value ? '开' : '关'}</span>
+      <span className='blog-pet-menu-state'>{value ? (isEn ? 'On' : '开') : (isEn ? 'Off' : '关')}</span>
     </button>
   )
 
@@ -65,7 +68,7 @@ export function BlogPetContextMenu({
       className='blog-pet-menu'
       style={{ left: pos.left, top: pos.top }}
       role='menu'
-      aria-label='桌宠功能菜单'
+      aria-label={isEn ? 'Pet menu' : '桌宠功能菜单'}
       onContextMenu={event => event.preventDefault()}
     >
       <button
@@ -74,7 +77,7 @@ export function BlogPetContextMenu({
         className='blog-pet-menu-item'
         onClick={() => onAction('dialog')}
       >
-        <span>打开对话</span>
+        <span>{isEn ? 'Open Chat' : '打开对话'}</span>
         <span className='blog-pet-menu-state'>↗</span>
       </button>
 
@@ -85,7 +88,7 @@ export function BlogPetContextMenu({
           className='blog-pet-menu-item'
           onClick={() => onAction('glasses')}
         >
-          <span>墨镜上推</span>
+          <span>{isEn ? 'Sunglasses Up' : '墨镜上推'}</span>
           <span className='blog-pet-menu-state'>⇧</span>
         </button>
       )}
@@ -94,27 +97,17 @@ export function BlogPetContextMenu({
         type='button'
         role='menuitem'
         className='blog-pet-menu-item'
-        onClick={() => onAction('fireworks')}
-      >
-        <span>看烟花</span>
-        <span className='blog-pet-menu-state'>🎆</span>
-      </button>
-
-      <button
-        type='button'
-        role='menuitem'
-        className='blog-pet-menu-item'
         onClick={() => onAction('feed')}
       >
-        <span>喂小鱼干</span>
+        <span>{isEn ? 'Feed a Fish' : '喂小鱼干'}</span>
         <span className='blog-pet-menu-state'>🐟</span>
       </button>
 
-      {toggleItem('freeMove', '自由移动', settings.freeMove)}
-      {toggleItem('autoBubble', '自动气泡', settings.autoBubble)}
+      {toggleItem('freeMove', isEn ? 'Free Move' : '自由移动', settings.freeMove)}
+      {toggleItem('autoBubble', isEn ? 'Auto Bubble' : '自动气泡', settings.autoBubble)}
 
-      <div className='blog-pet-menu-row' role='group' aria-label='气泡频率'>
-        <span className='blog-pet-menu-row-label'>气泡频率</span>
+      <div className='blog-pet-menu-row' role='group' aria-label={isEn ? 'Bubble frequency' : '气泡频率'}>
+        <span className='blog-pet-menu-row-label'>{isEn ? 'Bubble Frequency' : '气泡频率'}</span>
         <div className='blog-pet-menu-segment'>
           {FREQUENCY_LABELS.map(item => (
             <button
@@ -126,13 +119,13 @@ export function BlogPetContextMenu({
               onClick={() => onAction('bubbleFrequency', item.key)}
               aria-pressed={settings.bubbleFrequency === item.key}
             >
-              {item.label}
+              {isEn ? item.labelEn : item.label}
             </button>
           ))}
         </div>
       </div>
 
-      {toggleItem('animation', '桌宠动画', settings.animation)}
+      {toggleItem('animation', isEn ? 'Pet Animation' : '桌宠动画', settings.animation)}
 
       <button
         type='button'
@@ -140,7 +133,7 @@ export function BlogPetContextMenu({
         className='blog-pet-menu-item'
         onClick={() => onAction('resetPosition')}
       >
-        <span>重置位置</span>
+        <span>{isEn ? 'Reset Position' : '重置位置'}</span>
       </button>
 
       <button
@@ -149,7 +142,7 @@ export function BlogPetContextMenu({
         className='blog-pet-menu-item'
         onClick={() => onAction('about')}
       >
-        <span>关于桌宠</span>
+        <span>{isEn ? 'About the Pet' : '关于桌宠'}</span>
       </button>
 
       <button
@@ -158,7 +151,7 @@ export function BlogPetContextMenu({
         className='blog-pet-menu-item is-danger'
         onClick={() => onAction('hide')}
       >
-        <span>隐藏桌宠</span>
+        <span>{isEn ? 'Hide Pet' : '隐藏桌宠'}</span>
       </button>
     </div>
   )
