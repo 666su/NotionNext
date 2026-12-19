@@ -289,7 +289,8 @@ export function BlogPet() {
         if (base.x + dx < PET_CONFIG.edge) dx = Math.abs(dx)
         if (base.x + dx > vp.width - size - PET_CONFIG.edge) dx = -Math.abs(dx)
         const target = clampPosition(
-          { x: base.x + dx, y: base.y + randomInt(-40, 40) },
+          // y 不进页眉区域，避免散步到右上角盖住设置图标
+          { x: base.x + dx, y: Math.max(72, base.y + randomInt(-40, 40)) },
           size, vp, PET_CONFIG.edge
         )
         positionRef.current = target
@@ -755,6 +756,9 @@ export function BlogPet() {
 
   const handlePointerUp = event => {
     const drag = finishInteraction()
+    // 按下不是从小猫开始的（例如在页眉设置图标按下、松手滑到小猫上），
+    // 不能当成点小猫开对话
+    if (!drag) return
 
     // 右键（或中键）抬手不能被当成“左键点击”，否则会和右键菜单同时打开
     if (typeof event?.button === 'number' && event.button > 0) {
