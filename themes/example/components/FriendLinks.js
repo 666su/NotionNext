@@ -9,6 +9,24 @@ import { useGlobal } from '@/lib/global'
  * 注意：不要填示例/编造站点；名单由站长确认后添加。
  */
 const FRIEND_GROUPS = [
+  {
+    title: '本站项目',
+    titleEn: 'My Projects',
+    links: [
+      {
+        name: 'My Tools 工具导航',
+        url: 'https://nav.techcircuit.site/',
+        desc: '我收藏整理的工具导航站',
+        descEn: 'My curated tools navigation site'
+      },
+      {
+        name: 'GitHub · 666su',
+        url: 'https://github.com/666su',
+        desc: '我的开源项目与折腾记录',
+        descEn: 'My open-source projects and tinkering notes'
+      }
+    ]
+  }
   // {
   //   title: '朋友们',
   //   titleEn: 'Friends',

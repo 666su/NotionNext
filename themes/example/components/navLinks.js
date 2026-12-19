@@ -58,7 +58,19 @@ export const buildNavLinks = ({ locale, customNav, customMenu } = {}) => {
     links = customMenu
   }
 
-  return Array.isArray(links) ? links : []
+  const result = Array.isArray(links) ? links : []
+  // 站长导航站外链（中英文文案分开，新窗口打开）
+  const isEn = locale?.LOCALE === 'English'
+  if (!result.some(link => String(link?.href || '').includes('nav.techcircuit.site'))) {
+    result.push({
+      id: 'tools-nav',
+      icon: 'fas fa-compass',
+      name: isEn ? 'Tools' : '工具导航',
+      href: 'https://nav.techcircuit.site/',
+      target: '_blank'
+    })
+  }
+  return result
 }
 
 /**

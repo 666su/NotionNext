@@ -19,7 +19,7 @@ export const PET_CONFIG = {
   // 角色名称与素材
   name: 'Jason 小猫',
   asset: '/blog-pet/catboy-idle.png',
-  assetAlt: '戴墨镜的小猫男孩桌宠',
+  assetAlt: '戴墨镜、红项圈金铃铛的白猫桌宠',
 
   // 动作帧精灵图（由 scripts/blog-pet/generate_sprites.py 生成）
   // 帧序：0 idle_a / 1 idle_b / 2 happy / 3 thinking / 4 sleepy
@@ -52,7 +52,7 @@ export const PET_CONFIG = {
   },
 
   // 显示尺寸（px）：移动端自动缩小，避免遮挡内容
-  size: { desktop: 112, mobile: 84 },
+  size: { desktop: 144, mobile: 88 },
   // 默认位置：距视口右侧 / 底部
   offset: { right: 20, bottom: 20 },
   // 桌宠与视口边缘的最小间距
