@@ -28,22 +28,7 @@ function Fireworks() {
 function Snack() {
   return (
     <span className='blog-pet-effect is-eating' aria-hidden='true'>
-      <svg
-        className='blog-pet-snack'
-        viewBox='0 0 48 28'
-        width='34'
-        height='20'
-        focusable='false'
-      >
-        <path
-          d='M4 14c8-9 20-11 30-6l10-6-3 9 3 9-10-6c-10 5-22 3-30-6z'
-          fill='#f59e0b'
-          stroke='#b45309'
-          strokeWidth='1.6'
-          strokeLinejoin='round'
-        />
-        <circle cx='14' cy='13' r='2.2' fill='#1f2937' />
-      </svg>
+      {/* 吃鱼帧里小猫嘴里已叼着鱼干，不再叠加漂浮鱼图标，避免出现两条鱼 */}
       <span className='blog-pet-crumb is-1' />
       <span className='blog-pet-crumb is-2' />
       <span className='blog-pet-crumb is-3' />

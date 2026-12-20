@@ -989,7 +989,7 @@ export function BlogPet() {
               </span>
             </span>
           </span>
-          <PetEffects action={action} />
+          <PetEffects key={actionSeqRef.current} action={action} />
           <span className='blog-pet-ground' aria-hidden='true' />
           {mood === 'happy' && (
             <span className='blog-pet-hearts' aria-hidden='true'>
