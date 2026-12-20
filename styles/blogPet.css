@@ -65,8 +65,15 @@
 
 /* 朝向页面中间：精灵图默认朝右（尾巴在左、头在右），
    小猫在右半屏时水平翻转朝左，所有动作一致 */
+@property --pet-flip {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
 .blog-pet-pet {
   --pet-flip: 1;
+  transition: left 1.5s cubic-bezier(0.33, 0.9, 0.3, 1),
+    top 1.5s cubic-bezier(0.33, 0.9, 0.3, 1), --pet-flip 0.35s ease;
 }
 .blog-pet-pet.is-facing-left {
   --pet-flip: -1;
@@ -1137,8 +1144,20 @@ html.dark .blog-pet-restore:hover {
   55% { transform: translateY(-5px) rotate(1.8deg) scale(1.015, 1.03); }
   80% { transform: translateY(-2px) rotate(-0.6deg) scale(1.008, 1.018); }
 }
+/* 内层 sprite 走动只做步态起伏，不再带 scaleX 翻转：
+   朝向翻转由外层 .blog-pet-figure 的 blog-pet-step 统一负责。
+   两层都翻转会互相抵消（-1 × -1 = 1），导致向左走时仍朝右、倒着跑。 */
 .blog-pet-pet.is-animated.is-walking .blog-pet-sprite {
-  animation: blog-pet-step 0.34s ease-in-out infinite;
+  animation: blog-pet-step-inner 0.34s ease-in-out infinite;
+}
+@keyframes blog-pet-step-inner {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .blog-pet-pet.is-animated .blog-pet-sprite { animation: none; }
