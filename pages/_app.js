@@ -79,6 +79,24 @@ const MyApp = ({ Component, pageProps }) => {
     )
   }, [configTheme, notionTheme, queryTheme, theme])
 
+  // Previous Posts / 之前文章链接：给该小节的链接行打标，去掉下划线（样式见 globals.css）
+  useEffect(() => {
+    const mark = () => {
+      document.querySelectorAll('.notion-text, .notion-h1, .notion-h2, .notion-h3').forEach(el => {
+        const text = (el.textContent || '').trim()
+        if (text !== 'Previous Posts' && text !== '之前文章链接') return
+        let node = el.nextElementSibling
+        while (node && !/notion-h[123]/.test(node.className || '')) {
+          node.classList.add('prev-posts-row')
+          node = node.nextElementSibling
+        }
+      })
+    }
+    mark()
+    const t = setTimeout(mark, 800)
+    return () => clearTimeout(t)
+  }, [route.asPath])
+
   // 整体布局
   const GLayout = useCallback(
     props => {

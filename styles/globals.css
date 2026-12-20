@@ -299,3 +299,14 @@ img {
   @keyframes l1 {
   0% {background-position: right}
 }
+
+/* Previous Posts / 之前文章链接：去掉下划线，hover 变色 */
+.prev-posts-row .notion-link {
+  border-bottom: none !important;
+  text-decoration: none !important;
+  opacity: 1;
+}
+.prev-posts-row .notion-link:hover {
+  color: #2563eb;
+  text-decoration: underline !important;
+}
