@@ -39,6 +39,46 @@ const FRIEND_GROUPS = [
   // }
 ]
 
+// 本站项目下方的工具箱入口：两句五链，中英文锚文本镜像
+const TOOLBOX_LINES = {
+  zh: [
+    [
+      { text: '写论文时可以试试工具箱里的' },
+      { text: '论文排版', url: 'https://nav.techcircuit.site/typeset' },
+      { text: '、' },
+      { text: '论文降重润色', url: 'https://nav.techcircuit.site/rewrite' },
+      { text: '和' },
+      { text: 'AI论文大纲', url: 'https://nav.techcircuit.site/ai-paper' },
+      { text: '。' }
+    ],
+    [
+      { text: '开发时还有' },
+      { text: '代码混淆', url: 'https://nav.techcircuit.site/javascript' },
+      { text: '和' },
+      { text: '域名邮箱', url: 'https://nav.techcircuit.site/mail' },
+      { text: '。' }
+    ]
+  ],
+  en: [
+    [
+      { text: 'For papers, try ' },
+      { text: 'Paper Formatting', url: 'https://nav.techcircuit.site/typeset' },
+      { text: ', ' },
+      { text: 'Paper Rewriting & Polishing', url: 'https://nav.techcircuit.site/rewrite' },
+      { text: ' and ' },
+      { text: 'AI Paper Outline', url: 'https://nav.techcircuit.site/ai-paper' },
+      { text: ' in the toolbox.' }
+    ],
+    [
+      { text: 'For development, there are also ' },
+      { text: 'JavaScript Obfuscator', url: 'https://nav.techcircuit.site/javascript' },
+      { text: ' and ' },
+      { text: 'Domain Email', url: 'https://nav.techcircuit.site/mail' },
+      { text: '.' }
+    ]
+  ]
+}
+
 const SITE_INFO = {
   name: "Jason's Blog",
   url: 'https://blog.20240606.xyz',
@@ -129,6 +169,28 @@ export const FriendLinks = () => {
                 </a>
               ))}
             </div>
+            {group.title === '本站项目' && (
+              <div className='mt-4 text-sm md:text-base text-gray-500 dark:text-gray-400 leading-relaxed space-y-1'>
+                {(isEn ? TOOLBOX_LINES.en : TOOLBOX_LINES.zh).map((line, i) => (
+                  <p key={i}>
+                    {line.map((part, j) =>
+                      part.url ? (
+                        <a
+                          key={j}
+                          href={part.url}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='text-blue-500 hover:text-blue-600 hover:underline'>
+                          {part.text}
+                        </a>
+                      ) : (
+                        <span key={j}>{part.text}</span>
+                      )
+                    )}
+                  </p>
+                ))}
+              </div>
+            )}
           </section>
         ))
       )}
