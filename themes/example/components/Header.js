@@ -67,7 +67,7 @@ export const Header = props => {
 
       <header className='sticky top-0 z-50 w-full border-b bg-gray-100/90 backdrop-blur dark:bg-zinc-900/90' style={{ '--menu-btn-top': '0.375rem' }}>
         {/* 与主区同一三栏网格：左栏=阅读榜宽，中栏=文章区，右栏=系列面板宽，导航对文章中心 */}
-        <div className='mx-auto flex h-14 md:h-16 max-w-[100rem] items-center px-3 md:px-6 gap-2 md:gap-0 pl-12 md:pl-6 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)_11rem] xl:grid-cols-[16rem_minmax(0,1fr)_16rem]'>
+        <div className='mx-auto flex h-14 md:h-16 max-w-[100rem] items-center px-3 md:px-6 gap-2 md:gap-0 pl-12 md:pl-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_14rem] xl:grid-cols-[18rem_minmax(0,1fr)_18rem]'>
 
           {/* 左侧：头像 + 名称 */}
           <div className='flex items-center gap-2 md:gap-3 shrink-0'>
@@ -104,7 +104,7 @@ export const Header = props => {
           >
 
             {/* 导航：桌面端显示，移动端隐藏 */}
-            <div className='hidden md:block flex-1 min-w-0 overflow-visible lg:px-4 xl:px-8 [&_ul]:w-full [&_ul]:justify-center'>
+            <div className='hidden md:block flex-1 min-w-0 overflow-visible lg:px-2 xl:px-4 [&_ul]:w-full [&_ul]:justify-center'>
               <MenuList {...props} />
             </div>
 
@@ -126,7 +126,7 @@ export const Header = props => {
                   hidden md:flex
                   items-center
                   justify-between
-                  w-24 lg:w-24 xl:w-32 2xl:w-44 min-w-[5rem] shrink
+                  w-28 lg:w-28 xl:w-36 2xl:w-44 shrink-0
                   rounded-lg
                   border
                   border-gray-200
@@ -142,9 +142,9 @@ export const Header = props => {
                   flex-nowrap
                 '
               >
-                <div className='flex items-center gap-2 min-w-0'>
-                  <i className='fas fa-search' />
-                  <span className='truncate'>{isEn ? 'Search' : '搜索'}</span>
+                <div className='flex items-center gap-2 shrink-0'>
+                  <i className='fas fa-search shrink-0' />
+                  <span className='whitespace-nowrap'>{isEn ? 'Search' : '搜索'}</span>
                 </div>
                 <kbd
                   className='
