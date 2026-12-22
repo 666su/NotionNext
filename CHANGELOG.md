@@ -18,3 +18,4 @@
 
 ### 页脚
 - Powered by NotionNext 换成自己的 GitHub（github.com/666su）和工具导航（nav.techcircuit.site），中英文居中
+- 页脚压成一行：© 年份 · GitHub · 工具导航/Tools 同一行居中
