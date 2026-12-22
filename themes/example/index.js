@@ -88,7 +88,7 @@ const LayoutBase = props => {
         <div id='container-inner' className='w-full flex-1 relative z-10'>
           <div
             id='container-wrapper'
-            className={`relative mx-auto justify-center md:flex py-3 px-2
+            className={`relative mx-auto w-full max-w-[100rem] justify-center md:flex py-3 px-3 md:px-6
           ${LAYOUT_SIDEBAR_REVERSE ? 'flex-row-reverse' : ''} 
           ${LAYOUT_VERTICAL ? 'items-center flex-col' : 'items-start'} 
           `}
@@ -102,7 +102,7 @@ const LayoutBase = props => {
 
             {/* 内容 */}
             <div
-              className={`${fullWidth ? '' : contentMaxWidth} w-full xl:px-14 lg:px-4 transition-all duration-300`}
+              className={`${fullWidth ? '' : post ? contentMaxWidth : 'flex-1 min-w-0'} w-full xl:px-8 lg:px-6 transition-all duration-300`}
             >
               <Transition
                 show={!onLoading}

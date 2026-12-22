@@ -66,7 +66,7 @@ export const Header = props => {
       />
 
       <header className='sticky top-0 z-50 w-full border-b bg-gray-100/90 backdrop-blur dark:bg-zinc-900/90' style={{ '--menu-btn-top': '0.375rem' }}>
-        <div className='mx-auto flex h-14 md:h-16 max-w-[88rem] items-center px-3 md:px-4 gap-2 md:gap-0 pl-12 md:pl-6'>
+        <div className='mx-auto flex h-14 md:h-16 max-w-[100rem] items-center px-3 md:px-6 gap-2 md:gap-0 pl-12 md:pl-6'>
 
           {/* 左侧：头像 + 名称 */}
           <div className='flex items-center gap-2 md:gap-3 shrink-0'>

@@ -67,7 +67,7 @@ export const BlogListPage = props => {
   const showNext = !usingFullSeriesList && page < totalPage
 
   return (
-    <div className={`w-full ${showPageCover ? 'md:pr-2' : 'md:pr-12'} mb-12`}>
+    <div className={`w-full  mb-12`}>
       {/* 列数切换按钮（仅桌面端 + 有系列时显示） */}
       {hasSeries && (
         <div className='hidden md:block'>

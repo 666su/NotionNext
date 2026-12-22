@@ -68,7 +68,7 @@ const SeriesCard = ({ post, size, theme }) => {
     post?.pageCoverThumbnail
 
   // 根据列数自适应摘要行数
-  const summaryClamp = size === 1 ? 'line-clamp-none' : size === 2 ? 'line-clamp-4' : 'line-clamp-3'
+  const summaryClamp = size === 1 ? 'line-clamp-none' : size === 2 ? 'line-clamp-none' : 'line-clamp-3'
   const titleSize = size === 1 ? 'text-lg' : size === 2 ? 'text-base' : 'text-sm'
   const cardPadding = size === 3 ? 'p-3' : 'p-4'
 
@@ -107,21 +107,21 @@ const SeriesCard = ({ post, size, theme }) => {
 
         {/* 摘要 */}
         {post.summary && (
-          <p className={`text-sm text-gray-500 dark:text-gray-400 ${summaryClamp} mb-3 flex-1`}>
+          <p className={`text-sm leading-relaxed text-gray-500 dark:text-gray-400 ${summaryClamp} mb-3 flex-1`}>
             {post.summary}
           </p>
         )}
 
         {/* 底部信息 */}
-        <div className='flex items-center justify-between text-xs text-gray-400 dark:text-gray-500 mt-auto pt-2 border-t border-gray-50 dark:border-gray-800'>
-          <span>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400 dark:text-gray-500 mt-auto pt-2 border-t border-gray-50 dark:border-gray-800'>
+          <span className='shrink-0 whitespace-nowrap'>
             <i className='far fa-clock mr-1'></i>
             {post.date?.start_date || post.createdTime || ''}
           </span>
-          <div className='flex items-center gap-3'>
+          <div className='ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1'>
             {/* 新增文章系列展示功能：显示文章标签 */}
             {visibleTags.length > 0 && (
-              <div className='flex items-center gap-1 flex-wrap'>
+              <div className='flex items-center gap-x-2 gap-y-1 flex-wrap'>
                 {visibleTags.slice(0, 3).map((tag, i) => {
                   const tagName = typeof tag === 'string' ? tag : tag?.name || ''
                   if (!tagName) return null
@@ -129,7 +129,7 @@ const SeriesCard = ({ post, size, theme }) => {
                     <SmartLink
                       key={i}
                       href={`/tag/${encodeURIComponent(tagName)}`}
-                      className='hover:underline'>
+                      className='whitespace-nowrap hover:underline'>
                       <i className='fas fa-hashtag mr-0.5 text-[10px]'></i>
                       {tagName}
                     </SmartLink>
@@ -143,7 +143,7 @@ const SeriesCard = ({ post, size, theme }) => {
             {post.category && (
               <SmartLink
                 href={`/category/${post.category}`}
-                className='hover:underline'>
+                className='shrink-0 whitespace-nowrap hover:underline'>
                 <i className='far fa-folder mr-1'></i>
                 {post.category}
               </SmartLink>
