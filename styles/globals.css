@@ -310,3 +310,28 @@ img {
   color: #2563eb;
   text-decoration: underline !important;
 }
+
+/* Design tokens (see DESIGN.md) */
+:root {
+  --blog-accent: oklch(0.55 0.18 255);
+  --blog-radius: 0.5rem;
+  --blog-content-max: 100rem;
+}
+html { scrollbar-gutter: stable; }
+h1, h2, h3 { text-wrap: balance; }
+.series-card p { text-wrap: pretty; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--blog-accent);
+  outline-offset: 2px;
+}
+.series-grid { container-type: inline-size; }
+@container (max-width: 34rem) {
+  .series-card { border-radius: var(--blog-radius); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
