@@ -146,11 +146,18 @@ const SEO = props => {
     (currentLocale === 'en'
       ? !/[\u4e00-\u9fff]/.test(rawSiteDesc)
       : /[\u4e00-\u9fff]/.test(rawSiteDesc))
-  const fallbackDescription = descLangOk
+  // 站点简介太短（一个NotionNext搭建的博客 / A blog built with
+  // NotionNext）时搜索引擎摘要信息量不足，用完整版兜底描述。
+  const longSiteDescription =
+    currentLocale === 'en'
+      ? "Jason's Blog: hands-on notes on AI tools, open-source projects, soft routers and site building, with real deployment tests, pitfalls and tools you can use on Windows."
+      : 'Jason的博客：记录 AI 工具、开源项目、软路由与建站的真实折腾过程，分享 Windows 上能直接用上的工具、部署实测和踩坑经验。'
+  const descLongEnough =
+    descLangOk &&
+    rawSiteDesc.length >= (currentLocale === 'en' ? 70 : 40)
+  const fallbackDescription = descLongEnough
     ? rawSiteDesc
-    : currentLocale === 'en'
-      ? 'A blog built with NotionNext'
-      : '一个NotionNext搭建的博客'
+    : longSiteDescription
   const normalizeTitle = t =>
     t
       .replace(/NotionNext BLOG/g, fallbackSiteTitle)
@@ -168,13 +175,13 @@ const SEO = props => {
     (/类型为Notice/.test(rawDesc) || /type Notice are shown/i.test(rawDesc))
   const taxonomyDesc = taxonomyRoute?.[2]
     ? currentLocale === 'en'
-      ? `Posts in ${taxonomyRoute[2]} on Jason's Blog`
-      : `${taxonomyRoute[2]}下的文章 | Jason的博客`
+      ? `All posts in ${taxonomyRoute[2]} on Jason's Blog: hands-on notes on AI tools, open-source projects, soft routers and site building, with real tests and pitfalls.`
+      : `Jason的博客「${taxonomyRoute[2]}」下的全部文章：记录 AI 工具、开源项目、软路由与建站的真实折腾过程、部署实测和踩坑经验。`
     : null
   const description = taxonomyDesc || (isNoticeTemplateDesc
     ? currentLocale === 'en'
-      ? 'Announcements and updates from Jason\'s Blog'
-      : 'Jason的博客公告与更新记录'
+      ? "Announcements and site updates from Jason's Blog: new features, layout improvements and front-end changes readers can see."
+      : 'Jason的博客公告与更新记录：新功能、排版优化和读者能看到的前端更新都在这里。'
     : rawDesc && (currentLocale !== 'en' || !/[\u4e00-\u9fff]/.test(rawDesc) || meta?.type === 'Post')
       ? rawDesc
       : fallbackDescription)
