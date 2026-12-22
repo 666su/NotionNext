@@ -104,7 +104,7 @@ export const Header = props => {
           >
 
             {/* 导航：桌面端显示，移动端隐藏 */}
-            <div className='hidden md:block flex-1 min-w-0 overflow-visible lg:px-4 xl:px-8 [&_ul]:justify-center'>
+            <div className='hidden md:block flex-1 min-w-0 overflow-visible lg:px-4 xl:px-8 [&_ul]:w-full [&_ul]:justify-center'>
               <MenuList {...props} />
             </div>
 
@@ -126,7 +126,7 @@ export const Header = props => {
                   hidden md:flex
                   items-center
                   justify-between
-                  w-24 lg:w-24 xl:w-32 min-w-[5rem] shrink
+                  w-24 lg:w-24 xl:w-32 2xl:w-44 min-w-[5rem] shrink
                   rounded-lg
                   border
                   border-gray-200
