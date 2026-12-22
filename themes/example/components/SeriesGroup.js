@@ -36,12 +36,12 @@ export const SeriesGroup = ({ series, posts, columns = 2 }) => {
 
       {/* 文章卡片网格 */}
       <div
-        className={`series-grid grid gap-6 ${
+        className={`series-grid grid w-full min-w-0 ${columns === 3 ? 'gap-4 xl:gap-5' : 'gap-6'} ${
           columns === 1
-            ? 'grid-cols-1'
+            ? 'grid-cols-[minmax(0,1fr)]'
             : columns === 3
-              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-              : 'grid-cols-1 sm:grid-cols-2'
+              ? 'grid-cols-[minmax(0,1fr)] sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]'
+              : 'grid-cols-[minmax(0,1fr)] sm:grid-cols-[repeat(2,minmax(0,1fr))]'
         }`}>
         {posts.map(post => (
           <SeriesCard key={post.id} post={post} size={columns} theme={theme} />
@@ -68,14 +68,15 @@ const SeriesCard = ({ post, size, theme }) => {
     post?.pageCoverThumbnail
 
   // 根据列数自适应摘要行数
-  const summaryClamp = size === 1 ? 'line-clamp-none' : size === 2 ? 'line-clamp-none' : 'line-clamp-3'
-  const titleSize = size === 1 ? 'text-lg' : size === 2 ? 'text-base' : 'text-sm'
+  // 摘要完整显示：三列也不做半词截断，卡片随列宽等分自适应
+  const summaryClamp = 'line-clamp-none break-words [overflow-wrap:anywhere]'
+  const titleSize = size === 1 ? 'text-lg' : 'text-base'
   const cardPadding = size === 3 ? 'p-3' : 'p-4'
 
   const hasNumber = post.number != null && String(post.number).trim() !== ''
 
   return (
-    <div className='series-card bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden h-full flex flex-col'>
+    <div className='series-card w-full min-w-0 bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden h-full flex flex-col'>
       {/* 封面图（仅一列大卡片显示） */}
       {showCover && (
         <div className='overflow-hidden h-44'>
@@ -112,43 +113,44 @@ const SeriesCard = ({ post, size, theme }) => {
           </p>
         )}
 
-        {/* 底部信息 */}
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400 dark:text-gray-500 mt-auto pt-2 border-t border-gray-50 dark:border-gray-800'>
-          <span className='shrink-0 whitespace-nowrap'>
-            <i className='far fa-clock mr-1'></i>
-            {post.date?.start_date || post.createdTime || ''}
-          </span>
-          <div className='ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1'>
-            {/* 新增文章系列展示功能：显示文章标签 */}
-            {visibleTags.length > 0 && (
-              <div className='flex items-center gap-x-2 gap-y-1 flex-wrap'>
-                {visibleTags.slice(0, 3).map((tag, i) => {
-                  const tagName = typeof tag === 'string' ? tag : tag?.name || ''
-                  if (!tagName) return null
-                  return (
-                    <SmartLink
-                      key={i}
-                      href={`/tag/${encodeURIComponent(tagName)}`}
-                      className='whitespace-nowrap hover:underline'>
-                      <i className='fas fa-hashtag mr-0.5 text-[10px]'></i>
-                      {tagName}
-                    </SmartLink>
-                  )
-                })}
-                {visibleTags.length > 3 && (
-                  <span className='text-gray-300 dark:text-gray-600'>+{visibleTags.length - 3}</span>
-                )}
-              </div>
+        {/* 底部信息：日期/分类一行，标签单独一行换行，避免三列窄卡挤压丢失 */}
+        <div className='mt-auto pt-2 border-t border-gray-50 dark:border-gray-800 text-xs text-gray-400 dark:text-gray-500'>
+          <div className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1'>
+            {(post.date?.start_date || post.createdTime) && (
+              <span className='shrink-0 whitespace-nowrap'>
+                <i className='far fa-clock mr-1'></i>
+                {post.date?.start_date || post.createdTime}
+              </span>
             )}
             {post.category && (
               <SmartLink
                 href={`/category/${post.category}`}
-                className='shrink-0 whitespace-nowrap hover:underline'>
+                className='ml-auto shrink-0 whitespace-nowrap hover:underline'>
                 <i className='far fa-folder mr-1'></i>
                 {post.category}
               </SmartLink>
             )}
           </div>
+          {visibleTags.length > 0 && (
+            <div className='mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+              {visibleTags.slice(0, 3).map((tag, i) => {
+                const tagName = typeof tag === 'string' ? tag : tag?.name || ''
+                if (!tagName) return null
+                return (
+                  <SmartLink
+                    key={i}
+                    href={`/tag/${encodeURIComponent(tagName)}`}
+                    className='whitespace-nowrap hover:underline'>
+                    <i className='fas fa-hashtag mr-0.5 text-[10px]'></i>
+                    {tagName}
+                  </SmartLink>
+                )
+              })}
+              {visibleTags.length > 3 && (
+                <span className='text-gray-300 dark:text-gray-600'>+{visibleTags.length - 3}</span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

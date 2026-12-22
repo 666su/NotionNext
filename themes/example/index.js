@@ -95,14 +95,14 @@ const LayoutBase = props => {
           >
             {/* 新增文章系列展示功能：右侧系列面板（时间线+日历），DOM第一 → flex-row-reverse下显示在最右 */}
             {!fullWidth && !post && seriesSource && seriesSource.length > 0 && (
-              <div className='hidden lg:block w-56 xl:w-64 flex-shrink-0 sticky top-20'>
+              <div className='hidden lg:block w-44 xl:w-64 flex-shrink-0 sticky top-20'>
                 <SeriesPanel posts={seriesSource} />
               </div>
             )}
 
             {/* 内容 */}
             <div
-              className={`${fullWidth ? '' : post ? contentMaxWidth : 'flex-1 min-w-0'} w-full xl:px-8 lg:px-6 transition-all duration-300`}
+              className={`${fullWidth ? '' : post ? contentMaxWidth : 'flex-1 min-w-0'} w-full min-w-0 xl:px-8 lg:px-4 transition-all duration-300`}
             >
               <Transition
                 show={!onLoading}
@@ -127,7 +127,7 @@ const LayoutBase = props => {
               若将来关闭该配置（普通 row 布局），用 order-first 把榜单拉回左侧。 */}
             {!fullWidth && siteConfig('RANK_ENABLE', true) && (
               <div
-                className={`hidden lg:block w-56 xl:w-64 flex-shrink-0 sticky top-20 ${
+                className={`hidden lg:block w-44 xl:w-64 flex-shrink-0 sticky top-20 ${
                   LAYOUT_SIDEBAR_REVERSE ? '' : 'order-first'
                 }`}
               >
