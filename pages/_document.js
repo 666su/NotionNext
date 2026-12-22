@@ -53,12 +53,21 @@ const fontScaleScript = `
 class MyDocument extends Document {
   static async getInitialProps(ctx) {
     const initialProps = await Document.getInitialProps(ctx)
-    return { ...initialProps }
+    // html lang 必须跟当前语言走：英文页标 en，中文页标 zh-CN。
+    // 优先用 Next i18n 给的 ctx.locale，拿不到时按 URL 的 /en 前缀判断。
+    const path = ctx.asPath || ctx.req?.url || ''
+    const locale =
+      ctx.locale ||
+      (path === '/en' || path.startsWith('/en/') || path.startsWith('/en?')
+        ? 'en'
+        : BLOG.LANG)
+    return { ...initialProps, locale }
   }
 
   render() {
+    const lang = this.props.locale === 'en' ? 'en' : this.props.locale || BLOG.LANG
     return (
-      <Html lang={BLOG.LANG}>
+      <Html lang={lang}>
         <Head>
           <link rel='preconnect' href='https://images.unsplash.com' />
           <link rel='dns-prefetch' href='//images.unsplash.com' />

@@ -11,9 +11,15 @@ import {
 import { extractLangId, extractLangPrefix } from '@/lib/utils/pageId'
 import { getServerSideSitemap } from 'next-sitemap'
 
+// 中英文对应关系：默认语言无前缀标 zh-CN，en 前缀标 en，x-default 指中文版
+const LOCALES = [
+  { prefix: '', hreflang: 'zh-CN' },
+  { prefix: 'en', hreflang: 'en' }
+]
+
 export const getServerSideProps = async ctx => {
-  let fields = []
   const siteIds = BLOG.NOTION_PAGE_ID.split(',')
+  const localesData = []
 
   for (let index = 0; index < siteIds.length; index++) {
     const siteId = siteIds[index]
@@ -29,9 +35,28 @@ export const getServerSideProps = async ctx => {
       siteData?.siteInfo?.link,
       siteData.NOTION_CONFIG
     )
-    const localeFields = generateLocalesSitemap(link, siteData.allPages, locale)
-    fields = fields.concat(localeFields)
+    localesData.push({ link, allPages: siteData.allPages, locale })
   }
+
+  // 先算清每个语言已发布的 slug 集合，hreflang 只声明真实存在的对应版本，
+  // 中文已发、英文未译的文章不会在 sitemap 里指向 404 的英文页。
+  const slugSets = {}
+  localesData.forEach(({ allPages, locale }) => {
+    const hreflang = locale === 'en' ? 'en' : 'zh-CN'
+    slugSets[hreflang] = new Set(
+      (allPages || [])
+        .filter(p => p.status === BLOG.NOTION_PROPERTY_NAME.status_publish)
+        .map(p => p.slug)
+        .filter(Boolean)
+    )
+  })
+
+  let fields = []
+  localesData.forEach(({ link, allPages, locale }) => {
+    fields = fields.concat(
+      generateLocalesSitemap(link, allPages, locale, slugSets)
+    )
+  })
 
   fields = getUniqueFields(fields)
 
@@ -43,38 +68,52 @@ export const getServerSideProps = async ctx => {
   return getServerSideSitemap(ctx, fields)
 }
 
-function generateLocalesSitemap(link, allPages, locale) {
+function buildAlternateRefs(normalizedLink, slug, slugSets) {
+  const available = LOCALES.filter(
+    item => !slug || slugSets[item.hreflang]?.has(slug)
+  )
+  // 只有一个语言版本时不声明 hreflang，避免指向不存在的对应页
+  if (available.length < 2) return undefined
+  const refs = available.map(item => ({
+    href: buildSitemapLoc({
+      baseUrl: normalizedLink,
+      locale: normalizeSitemapLocale(item.prefix),
+      slug
+    }),
+    hreflang: item.hreflang
+  }))
+  refs.push({
+    href: buildSitemapLoc({ baseUrl: normalizedLink, slug }),
+    hreflang: 'x-default'
+  })
+  return refs.filter(ref => Boolean(ref.href))
+}
+
+function generateLocalesSitemap(link, allPages, locale, slugSets) {
   const normalizedLink = normalizeSitemapBaseUrl(link)
   const normalizedLocale = normalizeSitemapLocale(locale)
   const dateNow = toSitemapDateString(new Date())
 
+  const defaultField = slug => ({
+    loc: buildSitemapLoc({
+      baseUrl: normalizedLink,
+      locale: normalizedLocale,
+      slug
+    }),
+    lastmod: dateNow,
+    changefreq: 'daily',
+    priority: '0.7',
+    // 首页/归档/分类/标签索引中英文都有，声明 hreflang 对应关系
+    alternateRefs: buildAlternateRefs(normalizedLink, slug, {
+      'zh-CN': new Set([slug]),
+      en: new Set([slug])
+    })
+  })
+
   const defaultFields = [
-    {
-      loc: buildSitemapLoc({ baseUrl: normalizedLink, locale: normalizedLocale }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
-    {
-      loc: buildSitemapLoc({
-        baseUrl: normalizedLink,
-        locale: normalizedLocale,
-        slug: 'archive'
-      }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
-    {
-      loc: buildSitemapLoc({
-        baseUrl: normalizedLink,
-        locale: normalizedLocale,
-        slug: 'category'
-      }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
+    defaultField(undefined),
+    defaultField('archive'),
+    defaultField('category'),
     {
       loc: buildSitemapLoc({
         baseUrl: normalizedLink,
@@ -85,33 +124,22 @@ function generateLocalesSitemap(link, allPages, locale) {
       changefreq: 'daily',
       priority: '0.7'
     },
-    {
-      loc: buildSitemapLoc({
-        baseUrl: normalizedLink,
-        locale: normalizedLocale,
-        slug: 'search'
-      }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    },
-    {
-      loc: buildSitemapLoc({
-        baseUrl: normalizedLink,
-        locale: normalizedLocale,
-        slug: 'tag'
-      }),
-      lastmod: dateNow,
-      changefreq: 'daily',
-      priority: '0.7'
-    }
+    // 搜索页 robots 禁抓，sitemap 不收录，避免自相矛盾
+    defaultField('tag')
   ].filter(field => Boolean(field?.loc))
 
   const postFields =
     allPages
       ?.filter(p => p.status === BLOG.NOTION_PROPERTY_NAME.status_publish)
-      // 过滤掉外部链接(http开头)和锚点链接(#开头)
-      ?.filter(p => p.slug && !p.slug.startsWith('http') && !p.slug.startsWith('#'))
+      // 过滤掉外部链接(http开头)、锚点链接(#开头)和搜索页
+      ?.filter(
+        p =>
+          p.slug &&
+          !p.slug.startsWith('http') &&
+          !p.slug.startsWith('#') &&
+          p.slug !== 'search' &&
+          !p.slug.startsWith('search/')
+      )
       ?.map(post => {
         const loc = buildSitemapLoc({
           baseUrl: normalizedLink,
@@ -120,11 +148,17 @@ function generateLocalesSitemap(link, allPages, locale) {
         })
         if (!loc) return null
 
+        const alternateRefs = buildAlternateRefs(
+          normalizedLink,
+          post.slug,
+          slugSets
+        )
         return {
           loc,
           lastmod: toSitemapDateString(post?.publishDay, dateNow),
           changefreq: 'daily',
-          priority: '0.7'
+          priority: '0.7',
+          ...(alternateRefs ? { alternateRefs } : {})
         }
       })
       ?.filter(Boolean) ?? []

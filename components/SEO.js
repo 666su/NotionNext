@@ -12,7 +12,7 @@ import { useEffect } from 'react'
  * @returns
  */
 const SEO = props => {
-  const { children, siteInfo, post, NOTION_CONFIG } = props
+  const { children, siteInfo, post, NOTION_CONFIG, seoAlternateLocales } = props
   const PATH = siteConfig('PATH')
   const LINK = normalizeSiteUrl(
     siteConfig('LINK', siteInfo?.link, NOTION_CONFIG)
@@ -58,17 +58,88 @@ const SEO = props => {
   if (post?.tags && post?.tags?.length > 0) {
     keywords = post?.tags?.join(',')
   }
+  const baseUrl = url
+  // 中英文是两个独立站点：canonical 必须自指当前语言的 URL，
+  // 英文页不能再指向中文版，否则搜索引擎会把英文内容当副本不单独收录。
+  // 英文首页冷生成/ISR 兜底时 router.locale 偶尔缺失，再按路径前缀兜底，
+  // 保证 shell 页的 canonical/hreflang/OG 语言也正确，不回退成中文。
+  const asPath = router?.asPath || ''
+  const currentLocale =
+    router?.locale === 'en' ||
+    asPath === '/en' ||
+    asPath.startsWith('/en/') ||
+    asPath.startsWith('/en?')
+      ? 'en'
+      : 'zh-CN'
+  const LOCALES = [
+    { locale: 'zh-CN', hreflang: 'zh-CN', prefix: '' },
+    { locale: 'en', hreflang: 'en', prefix: 'en' }
+  ]
+  const rawSlug = typeof meta?.slug === 'string' ? meta.slug.trim() : ''
+  const slugPath = rawSlug.replace(/^\/+/, '').replace(/\/+$/, '')
+  const isExternalSlug = /^(https?:)?\/\//i.test(rawSlug) || rawSlug.startsWith('#')
+  const localizedUrl = prefix =>
+    createSiteUrl(baseUrl, [prefix, slugPath].filter(Boolean).join('/')) || baseUrl
   if (meta) {
-    url = createSiteUrl(url, meta.slug) || url
-    image = getAbsoluteImageUrl(meta.image || '/bg_image.jpg', LINK)
+    url = isExternalSlug
+      ? createSiteUrl(baseUrl, rawSlug) || baseUrl
+      : localizedUrl(currentLocale === 'en' ? 'en' : '')
+    const rawImage =
+      typeof meta.image === 'string' &&
+      meta.image.trim() &&
+      !/^(undefined|null)$/.test(meta.image.trim())
+        ? meta.image
+        : '/bg_image.jpg'
+    image = getAbsoluteImageUrl(rawImage, LINK)
   }
+  // hreflang：只声明确实存在对应语言版本的页面。
+  // 首页/归档/分类/标签索引中英文都有；文章页由服务端查过另一语言库
+  // 是否有同 slug 已发布文章（seoAlternateLocales），没有就不声明，
+  // 避免指向 404。分类/标签详情页 slug 是本地化名称，不做对应声明。
+  const symmetricRoutes = ['/', '/archive', '/category', '/tag']
+  let alternateLocales = []
+  if (!isExternalSlug && symmetricRoutes.includes(router?.route)) {
+    alternateLocales = LOCALES.map(item => item.locale)
+  } else if (!isExternalSlug && post && Array.isArray(seoAlternateLocales)) {
+    alternateLocales = seoAlternateLocales
+  }
+  const alternateLinks =
+    alternateLocales.length > 1
+      ? LOCALES.filter(item => alternateLocales.includes(item.locale)).map(
+          item => ({ hreflang: item.hreflang, href: localizedUrl(item.prefix) })
+        )
+      : []
   const TITLE = siteConfig('TITLE')
-  const title = meta?.title || TITLE
-  const description = meta?.description || `${siteInfo?.description}`
+  // 首页等页面的 title/description 依赖 Notion siteInfo；拉取失败时
+  // 模板字符串会拼出 "undefined | undefined"。服务端 head 必须始终有
+  // 真实 title/description，这里做兜底，搜索引擎抓首页不再是空的。
+  const cleanSeoText = value => {
+    if (typeof value !== 'string') return ''
+    const text = value.trim()
+    if (!text || /(^|\|)\s*(undefined|null)\s*(\||$)/.test(text)) return ''
+    return text
+  }
+  const fallbackSiteTitle =
+    cleanSeoText(siteInfo?.title) ||
+    cleanSeoText(TITLE) ||
+    (currentLocale === 'en' ? "Jason's Blog" : 'Jason的博客')
+  const fallbackDescription =
+    cleanSeoText(siteInfo?.description) ||
+    (currentLocale === 'en'
+      ? 'A blog built with NotionNext'
+      : '一个NotionNext搭建的博客')
+  const title =
+    cleanSeoText(meta?.title) ||
+    (router?.route === '/'
+      ? `${fallbackSiteTitle} | ${fallbackDescription}`
+      : fallbackSiteTitle)
+  const description = cleanSeoText(meta?.description) || fallbackDescription
   const type = meta?.type === 'Post' ? 'article' : meta?.type || 'website'
-  const language =
-    router?.locale || siteConfig('LANG', 'zh-CN', NOTION_CONFIG)
-  const lang = String(language).replace('-', '_') // Facebook OpenGraph 要 zh_CN 這樣的格式才抓得到語言
+  const language = currentLocale
+  const lang = currentLocale === 'en' ? 'en_US' : 'zh_CN'
+  const alternateOgLocale = currentLocale === 'en' ? 'zh_CN' : 'en_US'
+  const isSearchRoute =
+    router?.route === '/search' || router?.route?.startsWith('/search/')
   const category = Array.isArray(meta?.category)
     ? meta?.category?.[0]
     : meta?.category || KEYWORDS // section 主要是像是 category 這樣的分類，Facebook 用這個來抓連結的分類
@@ -125,7 +196,14 @@ const SEO = props => {
         name='viewport'
         content='width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0'
       />
-      <meta name='robots' content='follow, index, max-snippet:-1, max-image-preview:large, max-video-preview:-1' />
+      <meta
+        name='robots'
+        content={
+          isSearchRoute
+            ? 'noindex, follow'
+            : 'follow, index, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+        }
+      />
       <meta charSet='UTF-8' />
       <meta name='format-detection' content='telephone=no' />
       <meta name='mobile-web-app-capable' content='yes' />
@@ -149,6 +227,23 @@ const SEO = props => {
 
       {/* 基础SEO元数据 */}
       <link rel='canonical' href={url} />
+      {alternateLinks.map(item => (
+        <link
+          key={item.hreflang}
+          rel='alternate'
+          hrefLang={item.hreflang}
+          href={item.href}
+        />
+      ))}
+      {alternateLinks.length > 0 && (
+        <link
+          rel='alternate'
+          hrefLang='x-default'
+          href={
+            alternateLinks.find(item => item.hreflang === 'zh-CN')?.href || url
+          }
+        />
+      )}
       <meta name='keywords' content={keywords} />
       <meta name='description' content={description} />
       <meta name='author' content={AUTHOR} />
@@ -160,6 +255,9 @@ const SEO = props => {
       <meta name='geo.country' content={siteConfig('GEO_COUNTRY', 'CN')} />
       {/* Open Graph 元数据 */}
       <meta property='og:locale' content={lang} />
+      {alternateLinks.length > 0 && (
+        <meta property='og:locale:alternate' content={alternateOgLocale} />
+      )}
       <meta property='og:title' content={title} />
       <meta property='og:description' content={description} />
       <meta property='og:url' content={url} />
@@ -167,7 +265,7 @@ const SEO = props => {
       <meta property='og:image:width' content='1200' />
       <meta property='og:image:height' content='630' />
       <meta property='og:image:alt' content={title} />
-      <meta property='og:site_name' content={siteConfig('TITLE')} />
+      <meta property='og:site_name' content={fallbackSiteTitle} />
       <meta property='og:type' content={type} />
 
       {/* Twitter Card 元数据 */}
