@@ -89,11 +89,18 @@ function buildAlternateRefs(normalizedLink, slug, slugSets) {
   // 同 slug 推导不出对应版，复用分类/标签/系列配对表换名
   const slugFor = item => {
     if (!slug?.startsWith('series/')) return slug
-    let name = slug.slice('series/'.length)
-    try { name = decodeURIComponent(name) } catch (e) {}
+    let name = slug.slice('series/'.length).replace(/\/+$/, '').trim()
+    for (let i = 0; i < 3; i++) {
+      try {
+        const d = decodeURIComponent(name)
+        if (d === name) break
+        name = d
+      } catch (e) { break }
+    }
+    name = name.trim()
     // slugSets 里存的是当前语言的系列名；目标语言名靠配对表，
     // 配不上时原名（DeepSeek Harness 同名也在配对表里）
-    const pair = SERIES_PAIRS.find(([zh, en]) => zh === name || en === name)
+    const pair = SERIES_PAIRS.find(([zh, en]) => zh.trim() === name || en.trim() === name)
     if (!pair) return slug
     return `series/${item.hreflang === 'en' ? pair[1] : pair[0]}`
   }
@@ -110,13 +117,9 @@ function buildAlternateRefs(normalizedLink, slug, slugSets) {
   // 系列页配对表里有的即双语都存在（系列页本身已在 sitemap 里），
   // 不再用 slugSets 门控：allPages 里系列 slug 编码形式不一，门控会误杀
   const isPairedSeries =
-    slug?.startsWith('series/') && slugFor(LOCALES[0]) !== slugFor(LOCALES[1]) ||
-    (slug?.startsWith('series/') &&
-      SERIES_PAIRS.some(([zh, en]) => {
-        let n = slug.slice('series/'.length)
-        try { n = decodeURIComponent(n) } catch (e) {}
-        return zh === n || en === n
-      }))
+    slug?.startsWith('series/') &&
+    (slugFor(LOCALES[0]) !== slugFor(LOCALES[1]) ||
+      slugFor(LOCALES[0]) !== slug)
   const available = isPairedSeries
     ? LOCALES
     : LOCALES.filter(item => !slug || inSet(item, slugFor(item)))
