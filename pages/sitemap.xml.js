@@ -9,6 +9,7 @@ import {
   toSitemapDateString
 } from '@/lib/sitemap-utils'
 import { extractLangId, extractLangPrefix } from '@/lib/utils/pageId'
+import { SERIES_PAIRS } from '@/lib/seo/taxonomyPairs'
 import { getServerSideSitemap } from 'next-sitemap'
 
 // 中英文对应关系：默认语言无前缀标 zh-CN，en 前缀标 en，x-default 指中文版
@@ -28,7 +29,10 @@ export const getServerSideProps = async ctx => {
     // 第一个id站点默认语言
     const siteData = await fetchGlobalAllData({
       pageId: id,
-      from: 'sitemap.xml'
+      from: 'sitemap.xml',
+      // 传 locale 与站点页面共用同一份全站数据缓存，
+      // 否则 sitemap 走独立 default 缓存，新发布的文章迟迟进不了 sitemap
+      locale: locale || undefined
     })
     const link = siteConfig(
       'LINK',
@@ -63,14 +67,25 @@ export const getServerSideProps = async ctx => {
   // 缓存
   ctx.res.setHeader(
     'Cache-Control',
-    'public, max-age=3600, stale-while-revalidate=59'
+    'public, max-age=600, stale-while-revalidate=59'
   )
   return getServerSideSitemap(ctx, fields)
 }
 
 function buildAlternateRefs(normalizedLink, slug, slugSets) {
+  // 系列页中英文 slug 不同（series/开源工具推荐 vs series/Open-Source Tool Picks），
+  // 同 slug 推导不出对应版，复用分类/标签/系列配对表换名
+  const slugFor = item => {
+    if (!slug?.startsWith('series/')) return slug
+    const name = slug.slice('series/'.length)
+    // slugSets 里存的是当前语言的系列名；目标语言名靠配对表，
+    // 配不上时原名（DeepSeek Harness 同名也在配对表里）
+    const pair = SERIES_PAIRS.find(([zh, en]) => zh === name || en === name)
+    if (!pair) return slug
+    return `series/${item.hreflang === 'en' ? pair[1] : pair[0]}`
+  }
   const available = LOCALES.filter(
-    item => !slug || slugSets[item.hreflang]?.has(slug)
+    item => !slug || slugSets[item.hreflang]?.has(slugFor(item))
   )
   // 只有一个语言版本时不声明 hreflang，避免指向不存在的对应页
   if (available.length < 2) return undefined
@@ -78,12 +93,15 @@ function buildAlternateRefs(normalizedLink, slug, slugSets) {
     href: buildSitemapLoc({
       baseUrl: normalizedLink,
       locale: normalizeSitemapLocale(item.prefix),
-      slug
+      slug: slugFor(item)
     }),
     hreflang: item.hreflang
   }))
   refs.push({
-    href: buildSitemapLoc({ baseUrl: normalizedLink, slug }),
+    href: buildSitemapLoc({
+      baseUrl: normalizedLink,
+      slug: slugFor(LOCALES[0])
+    }),
     hreflang: 'x-default'
   })
   return refs.filter(ref => Boolean(ref.href))
@@ -155,7 +173,12 @@ function generateLocalesSitemap(link, allPages, locale, slugSets) {
         )
         return {
           loc,
-          lastmod: toSitemapDateString(post?.publishDay, dateNow),
+          // 未来日期（如提前发布的文章 date 在明天之后）钳到今天，
+          // sitemap lastmod 写未来时间搜索引擎会忽略整条
+          lastmod:
+            toSitemapDateString(post?.publishDay, dateNow) > dateNow
+              ? dateNow
+              : toSitemapDateString(post?.publishDay, dateNow),
           changefreq: 'daily',
           priority: '0.7',
           ...(alternateRefs ? { alternateRefs } : {})
