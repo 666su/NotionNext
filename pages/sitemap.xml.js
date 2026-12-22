@@ -107,9 +107,19 @@ function buildAlternateRefs(normalizedLink, slug, slugSets) {
     }
     return false
   }
-  const available = LOCALES.filter(
-    item => !slug || inSet(item, slugFor(item))
-  )
+  // 系列页配对表里有的即双语都存在（系列页本身已在 sitemap 里），
+  // 不再用 slugSets 门控：allPages 里系列 slug 编码形式不一，门控会误杀
+  const isPairedSeries =
+    slug?.startsWith('series/') && slugFor(LOCALES[0]) !== slugFor(LOCALES[1]) ||
+    (slug?.startsWith('series/') &&
+      SERIES_PAIRS.some(([zh, en]) => {
+        let n = slug.slice('series/'.length)
+        try { n = decodeURIComponent(n) } catch (e) {}
+        return zh === n || en === n
+      }))
+  const available = isPairedSeries
+    ? LOCALES
+    : LOCALES.filter(item => !slug || inSet(item, slugFor(item)))
   // 只有一个语言版本时不声明 hreflang，避免指向不存在的对应页
   if (available.length < 2) return undefined
   const refs = available.map(item => ({
