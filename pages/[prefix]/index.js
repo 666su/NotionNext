@@ -170,7 +170,7 @@ export async function getStaticProps({ params: { prefix }, locale }) {
     revalidate: isStaticExport
       ? undefined
       : !props.post || props.seoAlternateCheckFailed
-        ? 60
+        ? 300
         : siteConfig(
         'NEXT_REVALIDATE_SECOND',
         BLOG.NEXT_REVALIDATE_SECOND,
