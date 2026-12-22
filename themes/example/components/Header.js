@@ -125,7 +125,7 @@ export const Header = props => {
                   hidden md:flex
                   items-center
                   justify-between
-                  w-24 lg:w-32 xl:w-40 min-w-[5rem] shrink
+                  w-24 lg:w-32 xl:w-44 min-w-[5rem] shrink
                   rounded-lg
                   border
                   border-gray-200
@@ -147,7 +147,7 @@ export const Header = props => {
                 </div>
                 <kbd
                   className='
-                    hidden xl:inline-block
+                    hidden 2xl:inline-block
                     ml-2
                     shrink-0
                     whitespace-nowrap
