@@ -182,7 +182,14 @@ const SEO = props => {
     ? currentLocale === 'en'
       ? "Announcements and site updates from Jason's Blog: new features, layout improvements and front-end changes readers can see."
       : 'Jason的博客公告与更新记录：新功能、排版优化和读者能看到的前端更新都在这里。'
-    : rawDesc && (currentLocale !== 'en' || !/[\u4e00-\u9fff]/.test(rawDesc) || meta?.type === 'Post')
+    : rawDesc &&
+        (currentLocale !== 'en' ||
+          !/[\u4e00-\u9fff]/.test(rawDesc) ||
+          meta?.type === 'Post') &&
+        // 非文章页的短简介（首页/归档/友链等）换完整版描述；
+        // 文章摘要是作者写的，短也保留原文。
+        (meta?.type === 'Post' ||
+          rawDesc.length >= (currentLocale === 'en' ? 70 : 40))
       ? rawDesc
       : fallbackDescription)
   const type = meta?.type === 'Post' ? 'article' : 'website'
