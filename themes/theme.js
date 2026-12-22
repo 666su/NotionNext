@@ -71,6 +71,60 @@ const getLayoutLoading = layoutName => {
   return LayoutLoading
 }
 
+// 默认主题 example 必须用字面量 import() 注册 next/dynamic：
+// Next 只能为静态可分析的 import() 生成 SSR 预加载清单。
+// 之前走 resolveThemeLayout 的模板字符串 import()，冷实例首生成时
+// 布局 chunk 未加载，LayoutBase 渲染为空、children 不参与 SSR，
+// 整页只剩 head + __NEXT_DATA__ 空壳，还被 ISR 缓存（中文站多篇中招，
+// 英文站因生成时实例已热而正常）。非默认主题（?theme 预览）仍走动态加载。
+const ExampleLayoutBase = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutBase),
+  { ssr: true }
+)
+const ExampleLayoutIndex = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutIndex),
+  { ssr: true, loading: IndexLayoutLoading }
+)
+const ExampleLayoutSlug = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutSlug),
+  { ssr: true, loading: LayoutLoading }
+)
+const ExampleLayoutPostList = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutPostList),
+  { ssr: true, loading: LayoutLoading }
+)
+const ExampleLayout404 = dynamic(
+  () => import('@/themes/example').then(m => m.Layout404),
+  { ssr: true, loading: LayoutLoading }
+)
+const ExampleLayoutSearch = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutSearch),
+  { ssr: true, loading: LayoutLoading }
+)
+const ExampleLayoutArchive = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutArchive),
+  { ssr: true, loading: LayoutLoading }
+)
+const ExampleLayoutCategoryIndex = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutCategoryIndex),
+  { ssr: true, loading: LayoutLoading }
+)
+const ExampleLayoutTagIndex = dynamic(
+  () => import('@/themes/example').then(m => m.LayoutTagIndex),
+  { ssr: true, loading: LayoutLoading }
+)
+const EXAMPLE_LAYOUTS = {
+  LayoutBase: ExampleLayoutBase,
+  LayoutIndex: ExampleLayoutIndex,
+  LayoutSlug: ExampleLayoutSlug,
+  LayoutPostList: ExampleLayoutPostList,
+  Layout404: ExampleLayout404,
+  LayoutSearch: ExampleLayoutSearch,
+  LayoutArchive: ExampleLayoutArchive,
+  LayoutCategoryIndex: ExampleLayoutCategoryIndex,
+  LayoutTagIndex: ExampleLayoutTagIndex
+}
+
 const normalizeThemeName = themeValue => {
   if (!themeValue || typeof themeValue !== 'string') return BLOG.THEME
   const firstTheme = themeValue.split(',')[0].trim()
@@ -191,6 +245,9 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  if (normalizedTheme === 'example') {
+    return EXAMPLE_LAYOUTS.LayoutBase
+  }
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -222,6 +279,9 @@ export const DynamicLayout = props => {
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
+  if (themeQuery === 'example') {
+    return EXAMPLE_LAYOUTS[layoutName] || EXAMPLE_LAYOUTS.LayoutSlug
+  }
   const cacheKey = `${themeQuery}:${layoutName}`
 
   if (layoutByThemeCache.has(cacheKey)) {
