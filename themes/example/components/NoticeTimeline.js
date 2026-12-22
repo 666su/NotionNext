@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/router'
+import { useGlobal } from '@/lib/global'
 import dynamic from 'next/dynamic'
 
 // 解析不出时间线时，回退渲染原始 Notion 内容
@@ -257,8 +257,8 @@ function buildGroups(post) {
 }
 
 export const NoticeTimeline = ({ post }) => {
-  const router = useRouter()
-  const isEn = router?.locale === 'en' || router?.asPath?.startsWith('/en')
+  const { lang } = useGlobal()
+  const isEn = String(lang || '').toLowerCase().startsWith('en')
   const groups = useMemo(() => buildGroups(post), [post])
 
   // 相对标签（今天/昨天）延迟到挂载后计算，避免服务端与客户端渲染不一致
