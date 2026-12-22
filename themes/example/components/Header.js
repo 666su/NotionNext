@@ -104,7 +104,7 @@ export const Header = props => {
           >
 
             {/* 导航：桌面端显示，移动端隐藏 */}
-            <div className='hidden md:block flex-1 min-w-0 overflow-visible lg:px-2 xl:px-4 [&_ul]:w-full [&_ul]:justify-center'>
+            <div className='hidden md:block flex-1 min-w-0 overflow-visible lg:px-2 xl:px-4 [&_nav>div>ul]:w-full [&_nav>div>ul]:justify-center'>
               <MenuList {...props} />
             </div>
 
