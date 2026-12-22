@@ -18,6 +18,18 @@ const LOCALES = [
   { prefix: 'en', hreflang: 'en' }
 ]
 
+
+// 定时发布会把未来日期的已发布文章在 allPages 里标成 Invisible，
+// sitemap 若只收 Published，这类文章（如提前发布、date 在明天之后）永远进不了。
+// 已在 Notion 设 Published 且只是日期在未来的 Post，照常收录；
+// 真正的 Invisible 模板页 type 不是 Post 或日期不在未来，不会误收。
+function isSitemapVisible(p) {
+  if (p?.status === BLOG.NOTION_PROPERTY_NAME.status_publish) return true
+  if (p?.type !== 'Post' || p?.status !== 'Invisible') return false
+  const ts = p.publishDate || (p.publishDay ? new Date(p.publishDay).getTime() : 0)
+  return ts > Date.now()
+}
+
 export const getServerSideProps = async ctx => {
   const siteIds = BLOG.NOTION_PAGE_ID.split(',')
   const localesData = []
@@ -49,7 +61,7 @@ export const getServerSideProps = async ctx => {
     const hreflang = locale === 'en' ? 'en' : 'zh-CN'
     slugSets[hreflang] = new Set(
       (allPages || [])
-        .filter(p => p.status === BLOG.NOTION_PROPERTY_NAME.status_publish)
+        .filter(isSitemapVisible)
         .map(p => p.slug)
         .filter(Boolean)
     )
@@ -77,15 +89,26 @@ function buildAlternateRefs(normalizedLink, slug, slugSets) {
   // 同 slug 推导不出对应版，复用分类/标签/系列配对表换名
   const slugFor = item => {
     if (!slug?.startsWith('series/')) return slug
-    const name = slug.slice('series/'.length)
+    let name = slug.slice('series/'.length)
+    try { name = decodeURIComponent(name) } catch (e) {}
     // slugSets 里存的是当前语言的系列名；目标语言名靠配对表，
     // 配不上时原名（DeepSeek Harness 同名也在配对表里）
     const pair = SERIES_PAIRS.find(([zh, en]) => zh === name || en === name)
     if (!pair) return slug
     return `series/${item.hreflang === 'en' ? pair[1] : pair[0]}`
   }
+  const inSet = (item, s) => {
+    const set = slugSets[item.hreflang]
+    if (!set) return false
+    if (set.has(s)) return true
+    // allPages 里的系列 slug 可能是 percent-encode 形式，解码后比
+    for (const v of set) {
+      try { if (decodeURIComponent(v) === s) return true } catch (e) {}
+    }
+    return false
+  }
   const available = LOCALES.filter(
-    item => !slug || slugSets[item.hreflang]?.has(slugFor(item))
+    item => !slug || inSet(item, slugFor(item))
   )
   // 只有一个语言版本时不声明 hreflang，避免指向不存在的对应页
   if (available.length < 2) return undefined
@@ -148,7 +171,7 @@ function generateLocalesSitemap(link, allPages, locale, slugSets) {
 
   const postFields =
     allPages
-      ?.filter(p => p.status === BLOG.NOTION_PROPERTY_NAME.status_publish)
+      ?.filter(isSitemapVisible)
       // 过滤掉外部链接(http开头)、锚点链接(#开头)和搜索页
       ?.filter(
         p =>
