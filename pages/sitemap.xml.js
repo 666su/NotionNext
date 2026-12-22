@@ -84,7 +84,9 @@ export const getServerSideProps = async ctx => {
   return getServerSideSitemap(ctx, fields)
 }
 
-function buildAlternateRefs(normalizedLink, slug, slugSets) {
+function buildAlternateRefs(normalizedLink, rawSlug, slugSets) {
+  // allPages 里系列 slug 带前导斜杠（/series/开源工具推荐），先去掉再匹配
+  const slug = rawSlug?.replace(/^\/+/, '')
   // 系列页中英文 slug 不同（series/开源工具推荐 vs series/Open-Source Tool Picks），
   // 同 slug 推导不出对应版，复用分类/标签/系列配对表换名
   const slugFor = item => {
