@@ -1,7 +1,8 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { attachSeriesPosts, fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import { attachSeriesPosts, fetchGlobalAllData, isFallbackSiteData } from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
+import { TAG_PAIRS, pairedName } from '@/lib/seo/taxonomyPairs'
 
 /**
  * 标签下的文章列表
@@ -15,7 +16,12 @@ const Tag = props => {
 
 export async function getStaticProps({ params: { tag }, locale }) {
   const from = 'tag-props'
-  const props = await fetchGlobalAllData({ from, locale })
+  let props = await fetchGlobalAllData({ from, locale })
+  for (let i = 0; i < 3 && isFallbackSiteData(props); i++) {
+    await new Promise(r => setTimeout(r, 800 * (i + 1)))
+    props = await fetchGlobalAllData({ from, locale })
+  }
+  if (isFallbackSiteData(props)) throw new Error('Notion data unavailable')
 
   // 过滤状态
   props.posts = props.allPages
@@ -43,6 +49,7 @@ export async function getStaticProps({ params: { tag }, locale }) {
     )
   }
 
+  if (!allTagPosts?.length) return { notFound: true, revalidate: 60 }
   attachSeriesPosts(props, allTagPosts)
 
   props.tag = tag
@@ -80,11 +87,14 @@ export async function getStaticPaths() {
   const { tagOptions } = await fetchGlobalAllData({ from })
   const tagNames = getTagNames(tagOptions)
 
+  const names = new Set(tagNames)
+  TAG_PAIRS.flat().forEach(n => names.add(n))
   return {
-    paths: tagNames.map(tag => ({
-      params: { tag }
-    })),
-    fallback: true
+    paths: [...names].flatMap(tag => [
+      { params: { tag } },
+      { params: { tag }, locale: 'en' }
+    ]),
+    fallback: 'blocking'
   }
 }
 

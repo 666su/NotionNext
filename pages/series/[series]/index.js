@@ -1,7 +1,8 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import { fetchGlobalAllData, isFallbackSiteData } from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
+import { SERIES_PAIRS, pairedName } from '@/lib/seo/taxonomyPairs'
 import {
   getAllSeriesNames,
   normalizeSeriesNames
@@ -20,6 +21,11 @@ export default function SeriesPage(props) {
 export async function getStaticProps({ params: { series }, locale }) {
   const from = 'series-props'
   let props = await fetchGlobalAllData({ from, locale })
+  for (let i = 0; i < 3 && isFallbackSiteData(props); i++) {
+    await new Promise(r => setTimeout(r, 800 * (i + 1)))
+    props = await fetchGlobalAllData({ from, locale })
+  }
+  if (isFallbackSiteData(props)) throw new Error('Notion data unavailable')
 
   // 过滤已发布的 Post 类型文章
   props.posts = props.allPages?.filter(
@@ -46,6 +52,7 @@ export async function getStaticProps({ params: { series }, locale }) {
     props.posts.sort((a, b) => (b?.publishDate ?? 0) - (a?.publishDate ?? 0))
   }
 
+  if (!props.posts.length) return { notFound: true, revalidate: 60 }
   props.postCount = props.posts.length
   delete props.allPages
 
@@ -72,10 +79,13 @@ export async function getStaticPaths() {
   )
   const seriesNames = getAllSeriesNames(allPosts)
 
+  const names = new Set(seriesNames)
+  SERIES_PAIRS.flat().forEach(n => names.add(n))
   return {
-    paths: seriesNames.map(name => ({
-      params: { series: encodeURIComponent(name) }
-    })),
-    fallback: true
+    paths: [...names].flatMap(name => [
+      { params: { series: name } },
+      { params: { series: name }, locale: 'en' }
+    ]),
+    fallback: 'blocking'
   }
 }

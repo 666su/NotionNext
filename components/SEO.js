@@ -3,6 +3,7 @@ import { useGlobal } from '@/lib/global'
 import { createSiteUrl, normalizeSiteUrl } from '@/lib/sitemap-utils'
 import { isHttpLink, loadExternalResource } from '@/lib/utils'
 import Head from 'next/head'
+import { CATEGORY_PAIRS, TAG_PAIRS, SERIES_PAIRS, pairedName, encodePath } from '@/lib/seo/taxonomyPairs'
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 
@@ -79,7 +80,7 @@ const SEO = props => {
   const slugPath = rawSlug.replace(/^\/+/, '').replace(/\/+$/, '')
   const isExternalSlug = /^(https?:)?\/\//i.test(rawSlug) || rawSlug.startsWith('#')
   const localizedUrl = prefix =>
-    createSiteUrl(baseUrl, [prefix, slugPath].filter(Boolean).join('/')) || baseUrl
+    createSiteUrl(baseUrl, encodePath([prefix, slugPath].filter(Boolean).join('/'))) || baseUrl
   if (meta) {
     url = isExternalSlug
       ? createSiteUrl(baseUrl, rawSlug) || baseUrl
@@ -103,12 +104,30 @@ const SEO = props => {
   } else if (!isExternalSlug && post && Array.isArray(seoAlternateLocales)) {
     alternateLocales = seoAlternateLocales
   }
-  const alternateLinks =
+  let alternateLinks =
     alternateLocales.length > 1
       ? LOCALES.filter(item => alternateLocales.includes(item.locale)).map(
           item => ({ hreflang: item.hreflang, href: localizedUrl(item.prefix) })
         )
       : []
+  // 分类/标签/系列详情：按配对表双向 hreflang（名称本地化、空格 %20）
+  const taxonomyRoute = {
+    '/category/[category]': [CATEGORY_PAIRS, 'category', props.category],
+    '/tag/[tag]': [TAG_PAIRS, 'tag', props.tag],
+    '/series/[series]': [SERIES_PAIRS, 'series', props.series]
+  }[router?.route]
+  if (taxonomyRoute && taxonomyRoute[2]) {
+    const [pairs, kind, name] = taxonomyRoute
+    const other = pairedName(pairs, name, currentLocale)
+    if (other) {
+      const zhName = currentLocale === 'en' ? other : name
+      const enName = currentLocale === 'en' ? name : other
+      alternateLinks = [
+        { hreflang: 'zh-CN', href: createSiteUrl(baseUrl, encodePath(`${kind}/${zhName}`)) },
+        { hreflang: 'en', href: createSiteUrl(baseUrl, encodePath(`en/${kind}/${enName}`)) }
+      ]
+    }
+  }
   const TITLE = siteConfig('TITLE')
   // 首页等页面的 title/description 依赖 Notion siteInfo；拉取失败时
   // 模板字符串会拼出 "undefined | undefined"。服务端 head 必须始终有
@@ -120,21 +139,46 @@ const SEO = props => {
     return text
   }
   const fallbackSiteTitle =
-    cleanSeoText(siteInfo?.title) ||
-    cleanSeoText(TITLE) ||
-    (currentLocale === 'en' ? "Jason's Blog" : 'Jason的博客')
-  const fallbackDescription =
-    cleanSeoText(siteInfo?.description) ||
+    currentLocale === 'en' ? "Jason's Blog" : 'Jason的博客'
+  const rawSiteDesc = cleanSeoText(siteInfo?.description)
+  const descLangOk =
+    rawSiteDesc &&
     (currentLocale === 'en'
+      ? !/[\u4e00-\u9fff]/.test(rawSiteDesc)
+      : /[\u4e00-\u9fff]/.test(rawSiteDesc))
+  const fallbackDescription = descLangOk
+    ? rawSiteDesc
+    : currentLocale === 'en'
       ? 'A blog built with NotionNext'
-      : '一个NotionNext搭建的博客')
-  const title =
+      : '一个NotionNext搭建的博客'
+  const normalizeTitle = t =>
+    t
+      .replace(/NotionNext BLOG/g, fallbackSiteTitle)
+      .replace(/Jason[’']\s*s Blog/g, "Jason's Blog")
+      .replace(/\|\s*loading\s*$/i, `| ${fallbackSiteTitle}`)
+  const title = normalizeTitle(
     cleanSeoText(meta?.title) ||
-    (router?.route === '/'
-      ? `${fallbackSiteTitle} | ${fallbackDescription}`
-      : fallbackSiteTitle)
-  const description = cleanSeoText(meta?.description) || fallbackDescription
-  const type = meta?.type === 'Post' ? 'article' : meta?.type || 'website'
+      (router?.route === '/'
+        ? `${fallbackSiteTitle} | ${fallbackDescription}`
+        : fallbackSiteTitle)
+  )
+  const rawDesc = cleanSeoText(meta?.description)
+  const isNoticeTemplateDesc =
+    rawDesc &&
+    (/类型为Notice/.test(rawDesc) || /type Notice are shown/i.test(rawDesc))
+  const taxonomyDesc = taxonomyRoute?.[2]
+    ? currentLocale === 'en'
+      ? `Posts in ${taxonomyRoute[2]} on Jason's Blog`
+      : `${taxonomyRoute[2]}下的文章 | Jason的博客`
+    : null
+  const description = taxonomyDesc || (isNoticeTemplateDesc
+    ? currentLocale === 'en'
+      ? 'Announcements and updates from Jason\'s Blog'
+      : 'Jason的博客公告与更新记录'
+    : rawDesc && (currentLocale !== 'en' || !/[\u4e00-\u9fff]/.test(rawDesc) || meta?.type === 'Post')
+      ? rawDesc
+      : fallbackDescription)
+  const type = meta?.type === 'Post' ? 'article' : 'website'
   const language = currentLocale
   const lang = currentLocale === 'en' ? 'en_US' : 'zh_CN'
   const alternateOgLocale = currentLocale === 'en' ? 'zh_CN' : 'en_US'
@@ -326,7 +370,7 @@ const SEO = props => {
         type='application/ld+json'
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
-            generateStructuredData(meta, siteInfo, url, image, AUTHOR, LINK)
+            generateStructuredData({ ...meta, title, description }, siteInfo, url, image, AUTHOR, LINK, currentLocale, baseUrl)
           )
         }}
       />
@@ -363,13 +407,18 @@ export const generateStructuredData = (
   url,
   image,
   author,
-  siteUrl
+  siteUrl,
+  locale = 'zh-CN',
+  baseUrl = siteUrl
 ) => {
+  const siteName = locale === 'en' ? "Jason's Blog" : 'Jason的博客'
+  const homeUrl = locale === 'en' ? `${baseUrl}/en` : baseUrl
   const baseData = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: siteInfo?.title,
-    description: siteInfo?.description,
+    name: siteName,
+    inLanguage: locale,
+    description: meta?.description || siteInfo?.description,
     url: siteUrl,
     author: {
       '@type': 'Person',
@@ -377,7 +426,7 @@ export const generateStructuredData = (
     },
     publisher: {
       '@type': 'Organization',
-      name: siteInfo?.title,
+      name: siteName,
       logo: {
         '@type': 'ImageObject',
         url: getAbsoluteImageUrl(siteInfo?.icon, siteUrl)
@@ -387,9 +436,10 @@ export const generateStructuredData = (
 
   // 如果是文章页面，添加文章结构化数据
   if (meta?.type === 'Post') {
-    return {
+    const posting = {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
+      inLanguage: locale,
       headline: meta.title,
       description: meta.description,
       image: image,
@@ -402,7 +452,7 @@ export const generateStructuredData = (
       },
       publisher: {
         '@type': 'Organization',
-        name: siteInfo?.title,
+        name: siteName,
         logo: {
           '@type': 'ImageObject',
           url: getAbsoluteImageUrl(siteInfo?.icon, siteUrl)
@@ -415,6 +465,33 @@ export const generateStructuredData = (
       keywords: meta.tags?.join(', '),
       articleSection: meta.category
     }
+    const crumbs = [
+      { '@type': 'ListItem', position: 1, name: siteName, item: homeUrl }
+    ]
+    if (meta.category) {
+      const kind = locale === 'en' ? 'en/category' : 'category'
+      crumbs.push({
+        '@type': 'ListItem',
+        position: 2,
+        name: meta.category,
+        item: `${baseUrl}/${kind}/${encodeURIComponent(meta.category)}`
+      })
+    }
+    crumbs.push({
+      '@type': 'ListItem',
+      position: crumbs.length + 1,
+      name: String(meta.title || '').split(' | ')[0],
+      item: url
+    })
+    return [
+      posting,
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        inLanguage: locale,
+        itemListElement: crumbs
+      }
+    ]
   }
 
   return baseData
@@ -447,7 +524,7 @@ const getIsoTime = value => {
  * @param {*} router
  */
 const getSEOMeta = (props, router, locale) => {
-  const { post, siteInfo, tag, category, page } = props
+  const { post, siteInfo, tag, category, page, series } = props
   const keyword = router?.query?.s
 
   const TITLE = siteConfig('TITLE')
@@ -479,7 +556,7 @@ const getSEOMeta = (props, router, locale) => {
     case '/category/[category]':
       return {
         title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: `${category} | ${siteInfo?.description}`,
         slug: 'category/' + category,
         image: `${siteInfo?.pageCover}`,
         type: 'website'
@@ -487,7 +564,7 @@ const getSEOMeta = (props, router, locale) => {
     case '/category/[category]/page/[page]':
       return {
         title: `${category} | ${locale.COMMON.CATEGORY} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: `${category} | ${siteInfo?.description}`,
         slug: 'category/' + category,
         image: `${siteInfo?.pageCover}`,
         type: 'website'
@@ -496,9 +573,17 @@ const getSEOMeta = (props, router, locale) => {
     case '/tag/[tag]/page/[page]':
       return {
         title: `${tag} | ${locale.COMMON.TAGS} | ${siteInfo?.title}`,
-        description: `${siteInfo?.description}`,
+        description: `${tag} | ${siteInfo?.description}`,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag/' + tag,
+        type: 'website'
+      }
+    case '/series/[series]':
+      return {
+        title: `${series} | ${siteInfo?.title}`,
+        description: `${series}`,
+        image: `${siteInfo?.pageCover}`,
+        slug: 'series/' + series,
         type: 'website'
       }
     case '/search':
@@ -546,7 +631,7 @@ const getSEOMeta = (props, router, locale) => {
       return {
         title: post
           ? `${post?.title} | ${siteInfo?.title}`
-          : `${siteInfo?.title} | loading`,
+          : `${siteInfo?.title}`,
         description: post?.summary,
         type: post?.type,
         slug: post?.slug,

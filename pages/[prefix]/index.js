@@ -101,6 +101,33 @@ const Slug = props => {
     <>
       {/* 文章布局 */}
       <DynamicLayout theme={theme} layoutName='LayoutSlug' {...props} />
+      {/* SSR 内链：上下篇/相关文章必须在服务端 HTML 里（布局 chunk 冷加载时
+          正文区不参与 SSR，爬虫此前在文章页几乎抓不到站内链接） */}
+      {post?.type === 'Post' && (
+        <nav
+          aria-label={router.locale === 'en' ? 'More posts' : '更多文章'}
+          style={{ maxWidth: '56rem', margin: '0 auto', padding: '1rem' }}>
+          <ul style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem 1.5rem', listStyle: 'none', padding: 0 }}>
+            {[props.prev, props.next, ...(props.recommendPosts || [])]
+              .filter(
+                (item, idx, arr) =>
+                  item?.slug &&
+                  item.slug !== post.slug &&
+                  !item.slug.endsWith('gonggao') &&
+                  arr.findIndex(x => x?.slug === item.slug) === idx
+              )
+              .slice(0, 6)
+              .map(item => (
+                <li key={item.slug}>
+                  <a
+                    href={`${router.locale === 'en' ? '/en' : ''}/article/${item.slug.split('/').pop()}`}>
+                    {item.title}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      )}
       {/* 解锁密码提示框 */}
       {post?.password && post?.password !== '' && !lock && <Notification />}
       {/* 导流工具 */}
@@ -142,8 +169,8 @@ export async function getStaticProps({ params: { prefix }, locale }) {
     // 真 404 只缓存 10 秒，避免上游抖动造成的误判 404 长时间挂着
     revalidate: isStaticExport
       ? undefined
-      : !props.post
-        ? 10
+      : !props.post || props.seoAlternateCheckFailed
+        ? 60
         : siteConfig(
         'NEXT_REVALIDATE_SECOND',
         BLOG.NEXT_REVALIDATE_SECOND,

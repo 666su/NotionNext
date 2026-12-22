@@ -43,8 +43,8 @@ export async function getStaticProps({ params: { prefix, slug }, locale }) {
     // 真 404 只缓存 10 秒，避免上游抖动造成的误判 404 长时间挂着
     revalidate: isStaticExport
       ? undefined
-      : !props.post
-        ? 10
+      : !props.post || props.seoAlternateCheckFailed
+        ? 60
         : siteConfig(
         'NEXT_REVALIDATE_SECOND',
         BLOG.NEXT_REVALIDATE_SECOND,

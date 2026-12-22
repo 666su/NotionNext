@@ -1,7 +1,8 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { attachSeriesPosts, fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import { attachSeriesPosts, fetchGlobalAllData, isFallbackSiteData } from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
+import { CATEGORY_PAIRS, pairedName } from '@/lib/seo/taxonomyPairs'
 
 /**
  * 分类页
@@ -16,6 +17,11 @@ export default function Category(props) {
 export async function getStaticProps({ params: { category }, locale }) {
   const from = 'category-props'
   let props = await fetchGlobalAllData({ from, locale })
+  for (let i = 0; i < 3 && isFallbackSiteData(props); i++) {
+    await new Promise(r => setTimeout(r, 800 * (i + 1)))
+    props = await fetchGlobalAllData({ from, locale })
+  }
+  if (isFallbackSiteData(props)) throw new Error('Notion data unavailable')
 
   // 过滤状态
   props.posts = props.allPages?.filter(
@@ -45,6 +51,7 @@ export async function getStaticProps({ params: { category }, locale }) {
     )
   }
 
+  if (!allCategoryPosts.length) return { notFound: true, revalidate: 60 }
   attachSeriesPosts(props, allCategoryPosts)
 
   delete props.allPages
@@ -67,10 +74,14 @@ export async function getStaticPaths() {
   const from = 'category-paths'
   const { categoryOptions } = await fetchGlobalAllData({ from })
   const categories = Array.isArray(categoryOptions) ? categoryOptions : []
+  const names = new Set()
+  categories.forEach(c => c?.name && names.add(c.name))
+  CATEGORY_PAIRS.flat().forEach(n => names.add(n))
   return {
-    paths: categories.map(category => ({
-      params: { category: category?.name }
-    })),
-    fallback: true
+    paths: [...names].flatMap(name => [
+      { params: { category: name } },
+      { params: { category: name }, locale: 'en' }
+    ]),
+    fallback: 'blocking'
   }
 }
