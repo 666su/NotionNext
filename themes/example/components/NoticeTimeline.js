@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router'
 import dynamic from 'next/dynamic'
 
 // 解析不出时间线时，回退渲染原始 Notion 内容
@@ -64,7 +65,17 @@ const RELATIVE_DAYS = {
   前天: -2,
   明天: 1,
   明日: 1,
-  后天: 2
+  后天: 2,
+  today: 0,
+  yesterday: -1,
+  tomorrow: 1
+}
+
+const EN_MONTHS = {
+  january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+  july: 6, august: 7, september: 8, october: 9, november: 10, december: 11,
+  jan: 0, feb: 1, mar: 2, apr: 3, jun: 5, jul: 6, aug: 7,
+  sep: 8, sept: 8, oct: 9, nov: 10, dec: 11
 }
 
 // 把文本解析为日期，失败返回 null
@@ -72,6 +83,12 @@ function toDate(text, base) {
   const raw = String(text || '').trim()
   if (!raw) return null
 
+  const lower = raw.toLowerCase()
+  if (Object.prototype.hasOwnProperty.call(RELATIVE_DAYS, lower)) {
+    const d = startOfDay(base)
+    d.setDate(d.getDate() + RELATIVE_DAYS[lower])
+    return d
+  }
   if (Object.prototype.hasOwnProperty.call(RELATIVE_DAYS, raw)) {
     const d = startOfDay(base)
     d.setDate(d.getDate() + RELATIVE_DAYS[raw])
@@ -81,6 +98,11 @@ function toDate(text, base) {
   // 2026-09-20 / 2026/9/20 / 2026年9月20日
   let m = raw.match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/)
   if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+
+  // December 22, 2026 / Dec 22 2026
+  m = lower.match(/^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/)
+  if (m && EN_MONTHS[m[1]] !== undefined)
+    return new Date(Number(m[3]), EN_MONTHS[m[1]], Number(m[2]))
 
   // 9-20 / 9月20日（默认当年）
   m = raw.match(/^(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?$/)
@@ -106,8 +128,10 @@ function matchDateMarker(text, base) {
   if (hasAt) {
     const parts = body.split(/\s+/)
     if (parts.length > 1) {
-      const head = toDate(parts[0], base)
-      if (head) return { date: head, rest: parts.slice(1).join(' ').trim() }
+      for (let n = Math.min(4, parts.length - 1); n >= 1; n--) {
+        const head = toDate(parts.slice(0, n).join(' '), base)
+        if (head) return { date: head, rest: parts.slice(n).join(' ').trim() }
+      }
     }
   }
   return null
@@ -118,9 +142,24 @@ export function formatCnDate(date) {
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
 }
 
+const EN_MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+export function formatEnDate(date) {
+  return `${EN_MONTH_NAMES[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
+}
+
 // 相对今天的中文标签
-function relativeLabel(date, base) {
+function relativeLabel(date, base, isEn) {
   const diff = Math.round((startOfDay(date) - startOfDay(base)) / 86400000)
+  if (isEn) {
+    if (diff === 0) return 'Today'
+    if (diff === 1) return 'Tomorrow'
+    if (diff === -1) return 'Yesterday'
+    return ''
+  }
   if (diff === 0) return '今天'
   if (diff === 1) return '明天'
   if (diff === -1) return '昨天'
@@ -218,6 +257,8 @@ function buildGroups(post) {
 }
 
 export const NoticeTimeline = ({ post }) => {
+  const router = useRouter()
+  const isEn = router?.locale === 'en' || router?.asPath?.startsWith('/en')
   const groups = useMemo(() => buildGroups(post), [post])
 
   // 相对标签（今天/昨天）延迟到挂载后计算，避免服务端与客户端渲染不一致
@@ -234,7 +275,7 @@ export const NoticeTimeline = ({ post }) => {
   return (
     <div className='notice-timeline'>
       {groups.map((group, index) => {
-        const label = today ? relativeLabel(group.date, today) : ''
+        const label = today ? relativeLabel(group.date, today, isEn) : ''
         return (
           <div key={group.key} className='notice-timeline-item'>
             {/* 左侧轴线与圆点 */}
@@ -248,10 +289,14 @@ export const NoticeTimeline = ({ post }) => {
             <div className='notice-timeline-main'>
               <div className='notice-timeline-head'>
                 <i className='far fa-calendar-alt notice-timeline-cal' />
-                <span className='notice-timeline-date'>{formatCnDate(group.date)}</span>
+                <span className='notice-timeline-date'>
+                  {isEn ? formatEnDate(group.date) : formatCnDate(group.date)}
+                </span>
                 {label && <span className='notice-timeline-badge'>{label}</span>}
                 {index === 0 && (
-                  <span className='notice-timeline-badge is-new'>最新</span>
+                  <span className='notice-timeline-badge is-new'>
+                    {isEn ? 'Latest' : '最新'}
+                  </span>
                 )}
               </div>
               <div className='notice-timeline-lines'>
