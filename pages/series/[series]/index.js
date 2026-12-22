@@ -21,7 +21,7 @@ export default function SeriesPage(props) {
 export async function getStaticProps({ params: { series }, locale }) {
   const from = 'series-props'
   let props = await fetchGlobalAllData({ from, locale })
-  for (let i = 0; i < 3 && isFallbackSiteData(props); i++) {
+  for (let i = 0; i < 6 && isFallbackSiteData(props); i++) {
     await new Promise(r => setTimeout(r, 800 * (i + 1)))
     props = await fetchGlobalAllData({ from, locale })
   }
