@@ -112,7 +112,7 @@ function buildAlternateRefs(normalizedLink, rawSlug, slugSets) {
     if (set.has(s)) return true
     // allPages 里的系列 slug 可能是 percent-encode 形式，解码后比
     for (const v of set) {
-      try { if (decodeURIComponent(v) === s) return true } catch (e) {}
+      try { if (decodeURIComponent(v).replace(/^\/+/, '') === s) return true } catch (e) {}
     }
     return false
   }
