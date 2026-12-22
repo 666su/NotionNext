@@ -12,11 +12,11 @@ export const MenuItemDrop = ({ link }) => {
 
   return (
     <li
-      className='cursor-pointer'
+      className='cursor-pointer relative shrink-0'
       onMouseOver={() => changeShow(true)}
       onMouseOut={() => changeShow(false)}>
       {!hasSubMenu && (
-        <div className='rounded px-2 md:pl-0 md:mr-3 my-4 md:pr-3 text-gray-700 dark:text-gray-200 no-underline md:border-r border-gray-light'>
+        <div className='rounded px-2 md:pl-0 md:mr-2 my-4 md:pr-2 text-gray-700 dark:text-gray-200 no-underline md:border-r border-gray-light'>
           <SmartLink href={link?.href} target={link?.target}>
             {link?.icon && <i className={link?.icon} />} {link?.name}
           </SmartLink>
@@ -24,7 +24,7 @@ export const MenuItemDrop = ({ link }) => {
       )}
 
       {hasSubMenu && (
-        <div className='rounded px-2 md:pl-0 md:mr-3 my-4 md:pr-3 text-gray-700 dark:text-gray-200 no-underline md:border-r border-gray-light'>
+        <div className='rounded px-2 md:pl-0 md:mr-2 my-4 md:pr-2 text-gray-700 dark:text-gray-200 no-underline md:border-r border-gray-light'>
           {link?.icon && <i className={link?.icon} />} {link?.name}
           <i
             className={`ml-2 fas fa-chevron-down duration-500 transition-all ${show ? ' rotate-180' : ''}`}></i>
@@ -43,7 +43,7 @@ export const MenuItemDrop = ({ link }) => {
                 <SmartLink href={sLink.href} target={link?.target}>
                   <span className='text-sm text-nowrap font-extralight'>
                     {link?.icon && <i className={sLink?.icon}> &nbsp; </i>}
-                    {sLink.title}
+                    {sLink.title || sLink.name}
                   </span>
                 </SmartLink>
               </li>

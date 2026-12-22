@@ -66,7 +66,7 @@ export const Header = props => {
       />
 
       <header className='sticky top-0 z-50 w-full border-b bg-gray-100/90 backdrop-blur dark:bg-zinc-900/90' style={{ '--menu-btn-top': '0.375rem' }}>
-        <div className='mx-auto flex h-14 md:h-16 max-w-6xl items-center px-3 md:px-6 gap-2 md:gap-0 pl-12 md:pl-6'>
+        <div className='mx-auto flex h-14 md:h-16 max-w-[88rem] items-center px-3 md:px-4 gap-2 md:gap-0 pl-12 md:pl-6'>
 
           {/* 左侧：头像 + 名称 */}
           <div className='flex items-center gap-2 md:gap-3 shrink-0'>
@@ -87,7 +87,7 @@ export const Header = props => {
           {/* 导航 + 功能区（统一背景） */}
           <div
             className='
-              ml-2 md:ml-8
+              ml-2 md:ml-4
               flex-1
               min-w-0
               flex
@@ -97,13 +97,13 @@ export const Header = props => {
               rounded-xl
               bg-gray-100
               dark:bg-zinc-900
-              px-3 md:px-5
+              px-3 md:px-3
               py-1.5 md:py-2
             '
           >
 
             {/* 导航：桌面端显示，移动端隐藏 */}
-            <div className='hidden md:block flex-1 min-w-0 overflow-hidden'>
+            <div className='hidden md:block flex-1 min-w-0 overflow-visible'>
               <MenuList {...props} />
             </div>
 
@@ -125,7 +125,7 @@ export const Header = props => {
                   hidden md:flex
                   items-center
                   justify-between
-                  w-32 lg:w-44 xl:w-52 min-w-[6.5rem] shrink
+                  w-24 lg:w-32 xl:w-40 min-w-[5rem] shrink
                   rounded-lg
                   border
                   border-gray-200
@@ -147,7 +147,7 @@ export const Header = props => {
                 </div>
                 <kbd
                   className='
-                    hidden lg:inline-block
+                    hidden xl:inline-block
                     ml-2
                     shrink-0
                     whitespace-nowrap
