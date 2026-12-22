@@ -123,8 +123,11 @@ const MyApp = ({ Component, pageProps }) => {
           <Component {...pageProps} />
         ) : (
           <>
+            {/* SEO 必须在动态布局外：布局 chunk 冷加载时 children 不参与 SSR，
+                放在 GLayout 里会让首屏/爬虫拿到的 head 没有 title/description/
+                canonical/hreflang（英文首页曾间歇缺失就是这个原因）。 */}
+            <SEO {...pageProps} />
             <GLayout {...pageProps}>
-              <SEO {...pageProps} />
               <Component {...pageProps} />
             </GLayout>
             <ExternalPlugins {...pageProps} />
