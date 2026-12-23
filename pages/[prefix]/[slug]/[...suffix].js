@@ -54,7 +54,9 @@ export async function getStaticProps({
     props,
     revalidate: isStaticExport
       ? undefined
-      : siteConfig(
+      : props.buildDegraded
+        ? 60
+        : siteConfig(
         'NEXT_REVALIDATE_SECOND',
         BLOG.NEXT_REVALIDATE_SECOND,
         props.NOTION_CONFIG

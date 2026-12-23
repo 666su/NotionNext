@@ -523,7 +523,8 @@ const nextConfig = {
   }
   ,
   experimental: {
-    // cpus: 1,
+    // 预渲染并发降到 2：全量预构建时多 worker 并发拉 Notion 易触发 429
+    cpus: 2,
     scrollRestoration: true,
     // 性能优化实验性功能
     optimizePackageImports: ['@heroicons/react', 'lodash']
