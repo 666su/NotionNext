@@ -15,7 +15,8 @@ const FRIEND_GROUPS = [
     titleEn: 'My Projects',
     links: [
       {
-        name: 'My Tools 工具导航',
+        name: 'TechCircuit Tools 工具导航',
+        nameEn: 'TechCircuit Tools',
         url: 'https://nav.techcircuit.site/',
         desc: '我收藏整理的工具导航站',
         descEn: 'My curated tools navigation site',
@@ -160,7 +161,7 @@ export const FriendLinks = () => {
                   <LinkAvatar link={link} />
                   <span className='min-w-0'>
                     <span className='block font-semibold text-gray-800 dark:text-gray-100 truncate'>
-                      {link.name}
+                      {isEn ? link.nameEn || link.name : link.name}
                     </span>
                     <span className='block text-sm text-gray-500 dark:text-gray-400 truncate'>
                       {isEn ? link.descEn || link.desc : link.desc}
