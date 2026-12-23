@@ -34,15 +34,23 @@ export const MenuItemDrop = ({ link }) => {
       {/* 子菜单 */}
       {hasSubMenu && (
         <ul
-          className={`${show ? 'visible opacity-100  top-12' : 'invisible opacity-0 top-10'} border-gray-100  bg-white  dark:bg-black dark:border-gray-800 transition-all duration-300 z-20 absolute left-0 block w-max min-w-[12rem] max-w-[min(90vw,24rem)] drop-shadow-lg `}>
+          className={`${show ? 'visible opacity-100  top-12' : 'invisible opacity-0 top-10'} border-gray-100  bg-white  dark:bg-black dark:border-gray-800 transition-all duration-300 z-20 absolute left-0 block w-[16rem] max-w-[min(90vw,24rem)] drop-shadow-lg `}>
           {link.subMenus.map((sLink, index) => {
             return (
               <li
                 key={index}
-                className='not:last-child:border-b-0 border-b text-gray-700 dark:text-gray-200  hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200 dark:border-gray-800 py-3 pr-5 pl-3 whitespace-normal break-words'>
-                <SmartLink href={sLink.href} target={link?.target}>
-                  <span className='text-[15px] leading-snug font-normal break-words'>
-                    {link?.icon && <i className={sLink?.icon}> &nbsp; </i>}
+                className='not:last-child:border-b-0 border-b text-gray-700 dark:text-gray-200  hover:bg-gray-50 dark:hover:bg-gray-900 transition-all duration-200 dark:border-gray-800 py-3 pr-5 pl-3'>
+                <SmartLink
+                  href={sLink.href}
+                  target={link?.target}
+                  className='flex items-center gap-2.5'>
+                  {sLink?.icon && (
+                    <i
+                      className={`${sLink.icon} shrink-0 w-5 text-center leading-none`}
+                      aria-hidden='true'
+                    />
+                  )}
+                  <span className='min-w-0 text-[15px] leading-snug font-normal break-words'>
                     {sLink.title || sLink.name}
                   </span>
                 </SmartLink>
