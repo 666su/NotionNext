@@ -32,27 +32,28 @@ function isSitemapVisible(p) {
 
 export const getServerSideProps = async ctx => {
   const siteIds = BLOG.NOTION_PAGE_ID.split(',')
-  const localesData = []
 
-  for (let index = 0; index < siteIds.length; index++) {
-    const siteId = siteIds[index]
-    const id = extractLangId(siteId)
-    const locale = extractLangPrefix(siteId)
-    // 第一个id站点默认语言
-    const siteData = await fetchGlobalAllData({
-      pageId: id,
-      from: 'sitemap.xml',
-      // 传 locale 与站点页面共用同一份全站数据缓存，
-      // 否则 sitemap 走独立 default 缓存，新发布的文章迟迟进不了 sitemap
-      locale: locale || undefined
+  // 中英文双库并行拉取（Promise.all 保序，第一个 id 仍是默认语言），
+  // 串行时冷生成耗时是两库之和，sitemap 首访常要等数秒
+  const localesData = await Promise.all(
+    siteIds.map(async siteId => {
+      const id = extractLangId(siteId)
+      const locale = extractLangPrefix(siteId)
+      const siteData = await fetchGlobalAllData({
+        pageId: id,
+        from: 'sitemap.xml',
+        // 传 locale 与站点页面共用同一份全站数据缓存，
+        // 否则 sitemap 走独立 default 缓存，新发布的文章迟迟进不了 sitemap
+        locale: locale || undefined
+      })
+      const link = siteConfig(
+        'LINK',
+        siteData?.siteInfo?.link,
+        siteData.NOTION_CONFIG
+      )
+      return { link, allPages: siteData.allPages, locale }
     })
-    const link = siteConfig(
-      'LINK',
-      siteData?.siteInfo?.link,
-      siteData.NOTION_CONFIG
-    )
-    localesData.push({ link, allPages: siteData.allPages, locale })
-  }
+  )
 
   // 先算清每个语言已发布的 slug 集合，hreflang 只声明真实存在的对应版本，
   // 中文已发、英文未译的文章不会在 sitemap 里指向 404 的英文页。
@@ -76,10 +77,12 @@ export const getServerSideProps = async ctx => {
 
   fields = getUniqueFields(fields)
 
-  // 缓存
+  // 缓存：s-maxage 让 Vercel CDN 缓存 10 分钟，过期后
+  // stale-while-revalidate 先回旧 sitemap、后台再生，
+  // 爬虫不用等双库拉取；新文章最多延迟一个 s-maxage 周期进 sitemap
   ctx.res.setHeader(
     'Cache-Control',
-    'public, max-age=600, stale-while-revalidate=59'
+    'public, max-age=600, s-maxage=600, stale-while-revalidate=86400'
   )
   return getServerSideSitemap(ctx, fields)
 }
