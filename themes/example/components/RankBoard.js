@@ -115,7 +115,7 @@ const RankList = ({ kind, items, loading, isEn }) => {
         </div>
       ) : (
         <div ref={scrollRef} className='rank-scroll p-3'>
-          {/* 20 篇全部展开显示、不设高度上限不滚动；
+          {/* 10 篇全部展开显示、不设高度上限不滚动；
               ul 内联样式压过主题 CSS 的 .rank-board ul{max-height/overflow} */}
           <ul
             className='space-y-1'
@@ -160,7 +160,7 @@ export const RankBoard = ({ posts }) => {
   const rankEnable = siteConfig('RANK_ENABLE', true, CONFIG)
   const viewEnable = siteConfig('RANK_VIEW_ENABLE', true, CONFIG)
   const likeEnable = false // 点赞榜已下线，代码侧强制关闭，不受 Notion 配置 RANK_LIKE_ENABLE 影响
-  const listSize = 20 // 阅读榜固定 20 篇（点赞榜下线后扩大）
+  const listSize = 10 // 阅读榜固定 10 篇
 
   useEffect(() => {
     mounted.current = true
