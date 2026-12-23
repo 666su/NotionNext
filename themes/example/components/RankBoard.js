@@ -160,7 +160,7 @@ export const RankBoard = ({ posts }) => {
   const rankEnable = siteConfig('RANK_ENABLE', true, CONFIG)
   const viewEnable = siteConfig('RANK_VIEW_ENABLE', true, CONFIG)
   const likeEnable = false // 点赞榜已下线，代码侧强制关闭，不受 Notion 配置 RANK_LIKE_ENABLE 影响
-  const listSize = 10 // 阅读榜固定 10 篇
+  const listSize = 10 // 阅读榜固定 10 篇，中英文同步
 
   useEffect(() => {
     mounted.current = true
