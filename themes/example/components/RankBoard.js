@@ -91,11 +91,13 @@ const RankList = ({ kind, items, loading, isEn }) => {
                   <span className='flex-1 min-w-0 text-sm text-gray-700 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate'>
                     {item.title}
                   </span>
-                  <span
-                    className={`flex-shrink-0 ml-2 text-xs tabular-nums ${meta.accent}`}
-                  >
-                    {kind === 'views' ? item.views : item.likes}
-                  </span>
+                  {(kind === 'views' ? item.views : item.likes) != null && (
+                    <span
+                      className={`flex-shrink-0 ml-2 text-xs tabular-nums ${meta.accent}`}
+                    >
+                      {kind === 'views' ? item.views : item.likes}
+                    </span>
+                  )}
                 </SmartLink>
               </li>
             ))}
@@ -111,7 +113,7 @@ export const RankBoard = ({ posts }) => {
   const isEn = String(lang || '').toLowerCase().startsWith('en')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
+  const [, setFailed] = useState(false)
   const mounted = useRef(true)
 
   // 总开关与分项开关
@@ -160,7 +162,6 @@ export const RankBoard = ({ posts }) => {
   }, [rankEnable, viewEnable, likeEnable, listSize])
 
   if (!rankEnable) return null
-  if (failed && !data) return null
 
   // 英文站：榜单接口返回中文标题，按 slug 映射到当前语言的文章标题/链接，映射不到的过滤掉
   const localize = items => {
@@ -177,8 +178,28 @@ export const RankBoard = ({ posts }) => {
       .filter(Boolean)
   }
 
-  const views = localize(data?.views || [])
+  const rankedViews = localize(data?.views || [])
   const likes = localize(data?.likes || [])
+
+  // 降级：计数存储不可用（如 Redis 限额）时接口返回空榜或请求失败，
+  // 改显示当前语言最新文章，不编造阅读数（views 置空不渲染数字）
+  const fallbackViews = (posts || [])
+    .filter(post => post?.href && post?.title && post?.type !== 'Page')
+    .slice()
+    .sort((a, b) =>
+      String(b.publishDate || b.date || '').localeCompare(
+        String(a.publishDate || a.date || '')
+      )
+    )
+    .slice(0, listSize)
+    .map(post => ({
+      id: post.id,
+      title: post.title,
+      href: post.href,
+      views: null
+    }))
+  const views =
+    !loading && rankedViews.length === 0 ? fallbackViews : rankedViews
 
   return (
     <div className='rank-board space-y-6'>
