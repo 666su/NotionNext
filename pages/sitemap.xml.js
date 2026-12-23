@@ -1,6 +1,7 @@
 // pages/sitemap.xml.js
-// 兜底版：/sitemap.xml 实际经 next.config beforeFiles rewrite 走
-// app/sitemap-static 的静态 ISR；若 rewrite 被移除，这里仍可 SSR 生成。
+// /sitemap.xml 由这里 SSR 生成：双库并行拉取（lib/seo/sitemapFields），
+// CDN s-maxage=3600 + stale-while-revalidate=86400，爬虫拿到缓存版不等生成。
+// 不要改 app 目录静态 route：exportPathMap 与 app 不兼容会构建失败。
 import { buildSitemapFields } from '@/lib/seo/sitemapFields'
 import { getServerSideSitemap } from 'next-sitemap'
 

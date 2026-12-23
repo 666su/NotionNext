@@ -306,11 +306,11 @@ const nextConfig = {
       }
 
       return {
-        beforeFiles: [
-          // sitemap 走 app/sitemap-static 静态 ISR（构建预生成+每小时后台再生），
-          // 不再 SSR 现拉双库；pages/sitemap.xml.js 保留兜底
-          { source: '/sitemap.xml', destination: '/sitemap-static', locale: false }
-        ],
+        // sitemap 直接走 pages/sitemap.xml.js（双库并行拉取 + CDN
+        // s-maxage/SWR 长缓存）；不要再加 app 目录静态 route：
+        // 本仓库 next.config 用了 exportPathMap，Next 15 下与 app 目录
+        // 不兼容，构建直接失败（2026-12-23 实测）。
+        beforeFiles: [],
         afterFiles: [
         ...langsRewrites,
         // RSS fallback: when static file doesn't exist, route to API
