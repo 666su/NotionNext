@@ -21,7 +21,7 @@ export const MenuList = props => {
 
   return (
     <nav className='w-full max-w-full min-w-0 overflow-visible bg-transparent px-0 relative z-20'>
-      <div className='max-w-full md:flex justify-between items-center text-sm md:text-md md:justify-start overflow-x-auto md:overflow-visible menu-scroll-hide'>
+      <div className='max-w-full md:flex justify-between items-center text-[15px] md:text-[15px] lg:text-base xl:text-[17px] 2xl:text-lg font-medium md:justify-start overflow-x-auto md:overflow-visible menu-scroll-hide'>
         <ul className='flex flex-nowrap justify-start items-stretch md:items-start gap-1 md:gap-0 whitespace-nowrap'>
           {links.map((link, index) => (
             <MenuItemDrop key={index} link={link} />

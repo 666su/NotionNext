@@ -118,7 +118,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
           <SmartLink href='/' passHref legacyBehavior>
             <a
               onClick={closeDrawer}
-              className='flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
+              className='flex items-center gap-3 px-3 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
               <i className='fas fa-home w-5 text-center text-gray-400'></i>
               {isEn ? 'Home' : '回到首页'}
             </a>
@@ -144,9 +144,9 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
                       href={link?.href || '#'}
                       target={link?.target}
                       onClick={closeDrawer}
-                      className='flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
+                      className='flex items-center gap-3 px-3 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
                       <NavIcon icon={link?.icon} />
-                      <span className='truncate'>{label}</span>
+                      <span className='break-words leading-snug'>{label}</span>
                     </SmartLink>
                   )
                 }
@@ -159,10 +159,10 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
                       onClick={() => toggleNavMenu(index)}
                       aria-expanded={isExpanded}
                       aria-controls={panelId}
-                      className='w-full flex items-center justify-between gap-2 px-3 py-3 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
+                      className='w-full flex items-center justify-between gap-2 px-3 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
                       <span className='flex items-center gap-3 min-w-0'>
                         <NavIcon icon={link?.icon} />
-                        <span className='truncate'>{label}</span>
+                        <span className='break-words leading-snug'>{label}</span>
                       </span>
                       <i
                         className={`fas fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200 ${
@@ -188,7 +188,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
                               href={subLink?.href || '#'}
                               target={subLink?.target || link?.target}
                               onClick={closeDrawer}
-                              className='flex items-center gap-2 px-3 py-2 rounded-md text-[13px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors leading-snug'>
+                              className='flex items-center gap-2 px-3 py-2 rounded-md text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors leading-snug'>
                               <NavIcon icon={subLink?.icon} size='w-4' />
                               <span className='truncate'>
                                 {subLink?.title || subLink?.name || ''}
@@ -229,7 +229,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
                             <span className={`inline-flex items-center justify-center w-6 h-6 rounded ${theme.bgColor} ${theme.textColor} shrink-0`}>
                               <i className={`${theme.icon} text-[10px]`}></i>
                             </span>
-                            <span className='truncate'>{group.series}</span>
+                            <span className='break-words leading-snug'>{group.series}</span>
                             <span className='text-xs text-gray-400 shrink-0'>{group.posts.length}</span>
                           </span>
                           <i className={`fas fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}></i>
@@ -245,7 +245,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
                                 legacyBehavior>
                                 <a
                                   onClick={closeDrawer}
-                                  className='block px-3 py-2 rounded-md text-[13px] text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors leading-snug line-clamp-2'>
+                                  className='block px-3 py-2 rounded-md text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors leading-snug line-clamp-2'>
                                   {post.number != null && String(post.number).trim() !== '' && (
                                     <span className={`inline-block w-5 text-right mr-1.5 font-mono text-[11px] ${theme.textColor.split(' ')[0]}`}>
                                       {post.number}
@@ -270,7 +270,7 @@ export const MobileDrawer = ({ posts, notice, customNav, customMenu }) => {
             <SmartLink href='/about' passHref legacyBehavior>
               <a
                 onClick={closeDrawer}
-                className='flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
+                className='flex items-center gap-3 px-3 py-3 rounded-lg text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors'>
                 <i className='fas fa-user w-5 text-center text-gray-400'></i>
                 {isEn ? 'About Me' : '关于我'}
               </a>
