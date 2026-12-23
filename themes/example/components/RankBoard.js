@@ -64,9 +64,39 @@ const RankSkeleton = () => (
 
 const RankList = ({ kind, items, loading, isEn }) => {
   const meta = RANK_META[kind]
+  const asideRef = useRef(null)
+  const scrollRef = useRef(null)
+
+  // 悬停榜单滚轮只滚榜单、不滚页面：
+  // 原生非 passive 监听（React onWheel 是 passive，preventDefault 无效），
+  // 挂在整个 aside 上，标题/内边距区域悬停也生效；
+  // 配合 overscroll-contain，滚到顶/底也不把滚动链传给页面。
+  useEffect(() => {
+    const aside = asideRef.current
+    if (!aside) return
+    const onWheel = e => {
+      const box = scrollRef.current
+      if (!box || box.scrollHeight <= box.clientHeight) return
+      const delta =
+        e.deltaMode === 1
+          ? e.deltaY * 16
+          : e.deltaMode === 2
+            ? e.deltaY * box.clientHeight
+            : e.deltaY
+      if (!delta) return
+      box.scrollTop += delta
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    aside.addEventListener('wheel', onWheel, { passive: false })
+    return () => aside.removeEventListener('wheel', onWheel)
+  }, [loading, items.length])
 
   return (
-    <aside className='w-full rounded shadow overflow-hidden mb-6'>
+    <aside
+      ref={asideRef}
+      className='w-full rounded shadow overflow-hidden mb-6'
+    >
       <h3 className='text-sm bg-gray-100 text-gray-700 dark:bg-hexo-black-gray dark:text-gray-200 py-3 px-4 dark:border-hexo-black-gray border-b'>
         <i className={`${meta.icon} mr-2 ${meta.iconClass}`} />
         {isEn ? meta.titleEn : meta.title}
@@ -79,8 +109,17 @@ const RankList = ({ kind, items, loading, isEn }) => {
           {isEn ? meta.emptyEn : `暂无数据，${kind === 'views' ? '多来逛逛吧' : '快来抢首赞'}`}
         </div>
       ) : (
-        <div className='p-3 max-h-[70vh] overflow-y-auto'>
-          <ul className='space-y-1'>
+        <div
+          ref={scrollRef}
+          className='rank-scroll p-3 max-h-[22rem] overflow-y-auto overscroll-contain'
+          style={{ scrollbarWidth: 'thin' }}
+        >
+          {/* 内联样式压过主题 CSS 的 .rank-board ul{max-height/overflow}，
+              避免 ul 与外层 div 双层嵌套滚动、滚轮链传到页面 */}
+          <ul
+            className='space-y-1'
+            style={{ maxHeight: 'none', overflow: 'visible' }}
+          >
             {items.map((item, index) => (
               <li key={item.id || item.href || index}>
                 <SmartLink
