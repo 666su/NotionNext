@@ -3,7 +3,7 @@
  * GET /api/rank/status
  *
  * 返回：存储后端、榜单条数、开关状态
- * 用于部署后确认 Redis 是否正常接管计数
+ * 用于部署后确认计数存储状态
  */
 import { getCounters, getStorageBackend } from '@/lib/rank/storage'
 import {
@@ -35,7 +35,6 @@ export default async function handler(req, res) {
       likeEnabled: isLikeEnabled(),
       listSize: getListSize(),
       storage: backend,
-      redisConfigured: !!(process.env.REDIS_URL || '').trim(),
       seedSecretConfigured: !!(
         process.env.RANK_SEED_SECRET || process.env.REVALIDATION_TOKEN
       ),

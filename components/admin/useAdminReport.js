@@ -13,7 +13,7 @@ import { adminFetch } from '@/lib/admin/client'
 export const REPORT_RANGES = ['today', 'yesterday', '7d', '30d', '90d']
 
 const ERROR_TEXT = {
-  stats_store_unavailable: '统计存储暂不可用（Redis 连接失败或未配置），因此无法显示数字。',
+  stats_store_unavailable: '统计存储暂不可用，因此无法显示数字。',
   unauthorized: '会话已失效，请重新登录。',
   invalid_range: '时间范围参数不合法。'
 }

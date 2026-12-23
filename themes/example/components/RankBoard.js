@@ -181,7 +181,7 @@ export const RankBoard = ({ posts }) => {
   const rankedViews = localize(data?.views || [])
   const likes = localize(data?.likes || [])
 
-  // 降级：计数存储不可用（如 Redis 限额）时接口返回空榜或请求失败，
+  // 降级：计数为空时接口返回空榜或请求失败，
   // 改显示当前语言最新文章，不编造阅读数（views 置空不渲染数字）
   const fallbackViews = (posts || [])
     .filter(post => post?.href && post?.title && post?.type !== 'Page')

@@ -6,7 +6,7 @@
  * 2. 文章点赞次数排行榜（左侧栏下半部分）
  * 3. 文章点赞按钮
  *
- * 数据存储：优先 Redis（REDIS_URL），回退本地文件
+ * 数据存储：进程内内存 + 本地文件
  */
 module.exports = {
   // 总开关：关闭后左侧排行榜与点赞按钮都不显示
@@ -28,7 +28,7 @@ module.exports = {
   // 榜单接口每次最多返回的候选文章数（受 Notion 数据量影响，不宜过大）
   RANK_MAX_CANDIDATES: process.env.NEXT_PUBLIC_RANK_MAX_CANDIDATES || 500,
 
-  // 存储文件路径（仅在未配置 Redis 时使用）；留空则使用默认路径
+  // 存储文件路径；留空则使用默认路径
   RANK_STORAGE_PATH: process.env.RANK_STORAGE_PATH || '',
 
   // 管理接口令牌：用于导入历史数据 / 重置计数

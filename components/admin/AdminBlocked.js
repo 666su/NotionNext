@@ -13,7 +13,7 @@ export default function AdminBlocked({ missing = [], storeError = false }) {
         </h1>
         <p className='mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-300'>
           {storeError
-            ? '会话存储（Redis）当前不可用，后台按 fail-closed 策略拒绝访问。请检查 REDIS_URL 与实例状态。'
+            ? '后台配置不完整，按 fail-closed 策略拒绝访问。请检查环境变量。'
             : '后台按 fail-closed 策略拒绝访问。请在部署平台补齐下列环境变量后重新部署。'}
         </p>
 
@@ -34,7 +34,7 @@ export default function AdminBlocked({ missing = [], storeError = false }) {
           <p>
             · 生成会话密钥：<code>node scripts/admin-gen-secret.mjs</code>
           </p>
-          <p>· 变量：ADMIN_USERNAME / ADMIN_PASSWORD_HASH / SESSION_SECRET / REDIS_URL</p>
+          <p>· 变量：ADMIN_USERNAME / ADMIN_PASSWORD_HASH / SESSION_SECRET</p>
         </div>
 
         <Link

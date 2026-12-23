@@ -157,7 +157,7 @@ function DashboardContent({ admin }) {
             {!data.collectionStartedAt && data.summary?.pv === 0 && (
               <AdminNotice tone='warn' title='还没有采集到任何访问数据'>
                 统计从首次部署 <code>/api/track</code> 之后才开始，此前的历史流量没有数据来源，不做补算。
-                若线上已运行一段时间仍是 0，请检查 <code>REDIS_URL</code> 是否配置在部署环境。
+                统计为进程内内存，冷启动/重新部署后会重置。
               </AdminNotice>
             )}
 

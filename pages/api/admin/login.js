@@ -3,7 +3,7 @@
  *
  * 安全要点：
  * - 统一失败文案，不泄露账号是否存在
- * - 双维度限流（账号 + IP），Redis 不可用时 fail-closed（503）
+ * - 双维度限流（账号 + IP），异常时 fail-closed（503）
  * - 登录成功：轮换会话、下发 HttpOnly Cookie + CSRF Cookie、写审计
  */
 
@@ -62,7 +62,7 @@ export default async function handler(req, res) {
 
   const ipHash = hashIp(clientIp(req), config.sessionSecret)
 
-  // 1) 限流（Redis 不可用 → fail-closed）
+  // 1) 限流（异常 → fail-closed）
   let limit
   try {
     limit = await checkLoginLimit({ username, ipHash, config })

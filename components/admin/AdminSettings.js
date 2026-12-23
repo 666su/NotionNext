@@ -112,7 +112,7 @@ export default function AdminSettings({ admin, store, warnings = [] }) {
           <div>
             <dt className='text-xs text-gray-500 dark:text-gray-400'>会话存储</dt>
             <dd className='mt-0.5 font-medium'>
-              {store === 'redis' ? 'Redis（生产）' : '内存（仅本地开发）'}
+              无状态签名 token（自研）
             </dd>
           </div>
         </dl>

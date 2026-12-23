@@ -8,9 +8,6 @@ module.exports = {
   BACKGROUND_LIGHT: '#eeeeee', // use hex value, don't forget '#' e.g #fffefc
   BACKGROUND_DARK: '#000000', // use hex value, don't forget '#'
 
-  // Redis 缓存数据库地址
-  REDIS_URL: process.env.REDIS_URL || '',
-
   // 未设置 ENABLE_CACHE 时：build/export 默认开启；next dev 下 NODE_ENV=development 也默认开启，便于本地命中 file+memory 缓存。
   // 若不想用缓存，请在 .env.local 中设置 ENABLE_CACHE=false（字符串即可）。
   // 生产运行时也要读内存缓存：此前仅 build/dev 开启，Vercel 冷实例每次

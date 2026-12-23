@@ -8,7 +8,7 @@ module.exports = {
   NOTIFY_ENABLE: process.env.NOTIFY_ENABLE || false,
 
   // Web Push VAPID 密钥（留空则自动生成并持久化）
-  // 生产环境建议设置 REDIS_URL 确保密钥持久化
+  // 订阅与密钥存进程内内存+本地文件（冷启动可能重置）
   VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY || '',
   VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || '',
   VAPID_SUBJECT: process.env.VAPID_SUBJECT || 'mailto:admin@localhost',

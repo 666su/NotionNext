@@ -5,7 +5,6 @@
  * 安全加固（Phase 1 修复 F-06）：
  * - 默认只返回 `{ ok: true }`，不暴露存储后端、订阅数、VAPID 状态、错误原文
  * - 需要细节时，携带 `x-notify-secret`（= NOTIFY_SECRET 或 REVALIDATION_TOKEN）才会返回
- * - `redisError` 一律不外发，只进服务端日志
  */
 import { readData } from '@/lib/notify/storage'
 import crypto from 'node:crypto'
@@ -38,33 +37,10 @@ export default async function handler(req, res) {
   }
 
   const result = {
-    storage: 'file',
-    redisConfigured: !!process.env.REDIS_URL,
-    redisConnected: false,
+    storage: 'memory+file',
     subscriptions: 0,
     vapidKeys: false,
     isVercel: !!process.env.VERCEL
-  }
-
-  if (result.redisConfigured) {
-    let redis = null
-    try {
-      const { default: Redis } = await import('ioredis')
-      redis = new Redis(process.env.REDIS_URL, {
-        maxRetriesPerRequest: 1,
-        connectTimeout: 3000,
-        lazyConnect: true
-      })
-      await redis.connect()
-      await redis.ping()
-      result.redisConnected = true
-      result.storage = 'redis'
-    } catch (err) {
-      // 错误原文只进日志，不回给调用方
-      console.error('[notify][status] redis error:', err?.message || err)
-    } finally {
-      if (redis) redis.disconnect()
-    }
   }
 
   try {
