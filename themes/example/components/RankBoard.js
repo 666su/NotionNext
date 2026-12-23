@@ -67,16 +67,21 @@ const RankList = ({ kind, items, loading, isEn }) => {
   const asideRef = useRef(null)
   const scrollRef = useRef(null)
 
-  // 悬停榜单滚轮只滚榜单、不滚页面：
-  // 原生非 passive 监听（React onWheel 是 passive，preventDefault 无效），
-  // 挂在整个 aside 上，标题/内边距区域悬停也生效；
-  // 配合 overscroll-contain，滚到顶/底也不把滚动链传给页面。
+  // 悬停榜单滚轮只滚榜单、不滚页面，边界也完全拦截：
+  // 捕获阶段原生非 passive 监听挂在整个 aside 上（标题/内边距也生效），
+  // 先于页面/侧栏的任何滚动处理拿到事件；只要榜单已渲染就无条件
+  // preventDefault + stopPropagation + stopImmediatePropagation，
+  // 滚到顶/底继续滚、以及反向滚动，都不会把滚动链传给文章区。
+  // scrollTop 手动钳制在 [0, max]，边界处多余 delta 直接丢弃。
   useEffect(() => {
     const aside = asideRef.current
     if (!aside) return
     const onWheel = e => {
       const box = scrollRef.current
-      if (!box || box.scrollHeight <= box.clientHeight) return
+      if (!box || box.scrollHeight <= box.clientHeight + 1) return
+      e.preventDefault()
+      e.stopPropagation()
+      e.stopImmediatePropagation()
       const delta =
         e.deltaMode === 1
           ? e.deltaY * 16
@@ -84,12 +89,12 @@ const RankList = ({ kind, items, loading, isEn }) => {
             ? e.deltaY * box.clientHeight
             : e.deltaY
       if (!delta) return
-      box.scrollTop += delta
-      e.preventDefault()
-      e.stopPropagation()
+      const max = Math.max(0, box.scrollHeight - box.clientHeight)
+      box.scrollTop = Math.min(max, Math.max(0, box.scrollTop + delta))
     }
-    aside.addEventListener('wheel', onWheel, { passive: false })
-    return () => aside.removeEventListener('wheel', onWheel)
+    aside.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    return () =>
+      aside.removeEventListener('wheel', onWheel, { capture: true })
   }, [loading, items.length])
 
   return (
@@ -109,13 +114,9 @@ const RankList = ({ kind, items, loading, isEn }) => {
           {isEn ? meta.emptyEn : `暂无数据，${kind === 'views' ? '多来逛逛吧' : '快来抢首赞'}`}
         </div>
       ) : (
-        <div
-          ref={scrollRef}
-          className='rank-scroll p-3 max-h-[22rem] overflow-y-auto overscroll-contain'
-          style={{ scrollbarWidth: 'thin' }}
-        >
-          {/* 内联样式压过主题 CSS 的 .rank-board ul{max-height/overflow}，
-              避免 ul 与外层 div 双层嵌套滚动、滚轮链传到页面 */}
+        <div ref={scrollRef} className='rank-scroll p-3'>
+          {/* 20 篇全部展开显示、不设高度上限不滚动；
+              ul 内联样式压过主题 CSS 的 .rank-board ul{max-height/overflow} */}
           <ul
             className='space-y-1'
             style={{ maxHeight: 'none', overflow: 'visible' }}
