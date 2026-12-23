@@ -122,17 +122,18 @@ const TEXT = {
 }
 
 
-const LinkAvatar = ({ link }) => {
+const LinkAvatar = ({ link, isEn }) => {
+  const displayName = isEn ? link.nameEn || link.name : link.name
   const [failed, setFailed] = useState(false)
   if (!link.avatar || failed) {
     return (
       <span className='w-12 h-12 rounded-full shrink-0 flex items-center justify-center bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 font-bold'>
-        {String(link.name || '?').slice(0, 1)}
+        {String(displayName || '?').slice(0, 1)}
       </span>
     )
   }
   return (
-    <img src={link.avatar} alt={link.name} className='w-12 h-12 rounded-full object-cover shrink-0' loading='lazy' onError={() => setFailed(true)} />
+    <img src={link.avatar} alt={displayName} className='w-12 h-12 rounded-full object-cover shrink-0' loading='lazy' onError={() => setFailed(true)} />
   )
 }
 
@@ -170,7 +171,7 @@ export const FriendLinks = () => {
                   target='_blank'
                   rel='noopener noreferrer'
                   className='flex items-center gap-3 rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-shadow p-4 no-underline'>
-                  <LinkAvatar link={link} />
+                  <LinkAvatar link={link} isEn={isEn} />
                   <span className='min-w-0'>
                     <span className='block font-semibold text-gray-800 dark:text-gray-100 truncate'>
                       {isEn ? link.nameEn || link.name : link.name}
