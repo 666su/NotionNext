@@ -125,10 +125,10 @@ const RankList = ({ kind, items, loading, isEn }) => {
               <li key={item.id || item.href || index}>
                 <SmartLink
                   href={item.href}
-                  className='flex items-center py-1.5 px-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group'
+                  className='flex items-start py-1.5 px-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group'
                 >
                   <RankBadge index={index} />
-                  <span className='flex-1 min-w-0 text-sm text-gray-700 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate'>
+                  <span className='flex-1 min-w-0 text-sm leading-snug text-gray-700 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors break-words'>
                     {item.title}
                   </span>
                   {(kind === 'views' ? item.views : item.likes) != null && (
