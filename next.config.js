@@ -309,7 +309,7 @@ const nextConfig = {
         beforeFiles: [
           // sitemap 走 app/sitemap-static 静态 ISR（构建预生成+每小时后台再生），
           // 不再 SSR 现拉双库；pages/sitemap.xml.js 保留兜底
-          { source: '/sitemap.xml', destination: '/sitemap-static' }
+          { source: '/sitemap.xml', destination: '/sitemap-static', locale: false }
         ],
         afterFiles: [
         ...langsRewrites,
