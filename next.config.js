@@ -305,7 +305,13 @@ const nextConfig = {
         )
       }
 
-      return [
+      return {
+        beforeFiles: [
+          // sitemap 走 app/sitemap-static 静态 ISR（构建预生成+每小时后台再生），
+          // 不再 SSR 现拉双库；pages/sitemap.xml.js 保留兜底
+          { source: '/sitemap.xml', destination: '/sitemap-static' }
+        ],
+        afterFiles: [
         ...langsRewrites,
         // RSS fallback: when static file doesn't exist, route to API
         {
@@ -330,7 +336,8 @@ const nextConfig = {
           source: '/:path*.html',
           destination: '/:path*'
         }
-      ]
+        ]
+      }
     },
   headers: process.env.EXPORT
     ? undefined
