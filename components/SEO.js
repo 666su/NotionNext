@@ -208,6 +208,14 @@ const SEO = props => {
     siteConfig('SEO_BAIDU_SITE_VERIFICATION', null, NOTION_CONFIG) ||
     'codeva-uE43Tqi6Gj'
 
+  const SEO_YANDEX_SITE_VERIFICATION =
+    siteConfig('SEO_YANDEX_SITE_VERIFICATION', null, NOTION_CONFIG) ||
+    'fd9ef08b3b8b8dbf'
+
+  const SEO_SOGOU_SITE_VERIFICATION =
+    siteConfig('SEO_SOGOU_SITE_VERIFICATION', null, NOTION_CONFIG) ||
+    'V0Ju3kfOBa'
+
   const SEO_GOOGLE_SITE_VERIFICATION = siteConfig(
     'SEO_GOOGLE_SITE_VERIFICATION',
     null,
@@ -278,6 +286,18 @@ const SEO = props => {
         <meta
           name='baidu-site-verification'
           content={SEO_BAIDU_SITE_VERIFICATION}
+        />
+      )}
+      {SEO_YANDEX_SITE_VERIFICATION && (
+        <meta
+          name='yandex-verification'
+          content={SEO_YANDEX_SITE_VERIFICATION}
+        />
+      )}
+      {SEO_SOGOU_SITE_VERIFICATION && (
+        <meta
+          name='sogou_site_verification'
+          content={SEO_SOGOU_SITE_VERIFICATION}
         />
       )}
 
