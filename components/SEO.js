@@ -214,7 +214,7 @@ const SEO = props => {
 
   const SEO_SOGOU_SITE_VERIFICATION =
     siteConfig('SEO_SOGOU_SITE_VERIFICATION', null, NOTION_CONFIG) ||
-    'V0Ju3kfOBa'
+    'b4IWWjSfj1'
 
   const SEO_GOOGLE_SITE_VERIFICATION = siteConfig(
     'SEO_GOOGLE_SITE_VERIFICATION',
@@ -681,4 +681,3 @@ const getSEOMeta = (props, router, locale) => {
 }
 
 export default SEO
-// seo verification meta deployed
